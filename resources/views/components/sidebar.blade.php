@@ -180,21 +180,11 @@
 
         </ul>
 
-         <div x-data="{ inventoryOpen: @js(request()->routeIs('products.*', 'stock-movements.*', 'categories.*')) }">
-            <button type="button"
-                class="nav-section-label flex w-full items-center justify-between px-3 mb-2 mt-4 text-[10px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider"
-                @click="inventoryOpen = !inventoryOpen" :aria-expanded="inventoryOpen.toString()"
-                aria-controls="inventory-menu">
-                <span>Inventory</span>
-                <svg class="inventory-chevron h-3.5 w-3.5" :class="{ 'rotate-180': inventoryOpen }" fill="none"
-                    stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9 6 6 6-6" />
-                </svg>
-            </button>
-            <ul id="inventory-menu" class="inventory-menu space-y-0.5" x-show="inventoryOpen"
-                x-transition:enter="inventory-menu-enter" x-transition:enter-start="inventory-menu-enter-start"
-                x-transition:enter-end="inventory-menu-enter-end" x-transition:leave="inventory-menu-leave"
-                x-transition:leave-start="inventory-menu-leave-start" x-transition:leave-end="inventory-menu-leave-end">
+        <p
+            class="nav-section-label px-3 mb-2 mt-4 text-[10px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+            Inventory
+        </p>
+        <ul class="space-y-0.5">
 
                 <li>
                     <a href="{{ route('products.index') }}"
@@ -246,8 +236,7 @@
 
 
 
-            </ul>
-        </div>
+        </ul>
 
 
         <p
