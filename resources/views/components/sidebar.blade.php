@@ -99,63 +99,6 @@
 
         </ul>
 
-        <p
-            class="nav-section-label px-3 mb-2 mt-4 text-[10px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
-            Inventory
-        </p>
-        <ul class="space-y-0.5">
-
-            <li>
-                <a href="{{ route('products.index') }}"
-                    class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors
-                  {{ request()->routeIs('products.index') ? 'bg-brand-50 text-brand-700 dark:bg-gray-700 dark:text-white' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700' }}"
-                    @if (request()->routeIs('products.index')) aria-current="page" @endif>
-                    <svg class="w-5 h-5 flex-shrink-0 transition duration-75
-                      {{ request()->routeIs('products') ? 'text-brand-600 dark:text-white' : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white' }}"
-                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                    </svg>
-                    <span class="nav-label truncate">Products</span>
-                </a>
-            </li>
-
-
-
-            <li>
-                <a href="{{ route('stock-movements.index') }}"
-                    class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors
-                  {{ request()->routeIs('stock-movements.*') ? 'bg-brand-50 text-brand-700 dark:bg-gray-700 dark:text-white' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700' }}"
-                    @if (request()->routeIs('stock-movements.*')) aria-current="page" @endif>
-                    <svg class="w-5 h-5 flex-shrink-0 transition duration-75
-                      {{ request()->routeIs('stock-movements.*') ? 'text-brand-600 dark:text-white' : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white' }}"
-                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
-                    </svg>
-                    <span class="nav-label truncate">Stock Movements</span>
-                </a>
-            </li>
-
-            <li>
-                <a href="{{ route('categories.index') }}"
-                    class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors
-                  {{ request()->routeIs('categories.*') ? 'bg-brand-50 text-brand-700 dark:bg-gray-700 dark:text-white' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700' }}"
-                    @if (request()->routeIs('categories.*')) aria-current="page" @endif>
-                    <svg class="w-5 h-5 flex-shrink-0 transition duration-75
-                      {{ request()->routeIs('categories.*') ? 'text-brand-600 dark:text-white' : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white' }}"
-                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                    </svg>
-                    <span class="nav-label truncate">Categories</span>
-                </a>
-            </li>
-
-
-
-
-        </ul>
 
 
         <p
@@ -237,6 +180,115 @@
 
         </ul>
 
+         <div x-data="{ inventoryOpen: @js(request()->routeIs('products.*', 'stock-movements.*', 'categories.*')) }">
+            <button type="button"
+                class="nav-section-label flex w-full items-center justify-between px-3 mb-2 mt-4 text-[10px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider"
+                @click="inventoryOpen = !inventoryOpen" :aria-expanded="inventoryOpen.toString()"
+                aria-controls="inventory-menu">
+                <span>Inventory</span>
+                <svg class="inventory-chevron h-3.5 w-3.5" :class="{ 'rotate-180': inventoryOpen }" fill="none"
+                    stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9 6 6 6-6" />
+                </svg>
+            </button>
+            <ul id="inventory-menu" class="inventory-menu space-y-0.5" x-show="inventoryOpen"
+                x-transition:enter="inventory-menu-enter" x-transition:enter-start="inventory-menu-enter-start"
+                x-transition:enter-end="inventory-menu-enter-end" x-transition:leave="inventory-menu-leave"
+                x-transition:leave-start="inventory-menu-leave-start" x-transition:leave-end="inventory-menu-leave-end">
+
+                <li>
+                    <a href="{{ route('products.index') }}"
+                        class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors
+                  {{ request()->routeIs('products.index') ? 'bg-brand-50 text-brand-700 dark:bg-gray-700 dark:text-white' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700' }}"
+                        @if (request()->routeIs('products.index')) aria-current="page" @endif>
+                        <svg class="w-5 h-5 flex-shrink-0 transition duration-75
+                      {{ request()->routeIs('products.*') ? 'text-brand-600 dark:text-white' : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white' }}"
+                            fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                        </svg>
+                        <span class="nav-label truncate">Products</span>
+                    </a>
+                </li>
+
+
+
+                <li>
+                    <a href="{{ route('stock-movements.index') }}"
+                        class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors
+                  {{ request()->routeIs('stock-movements.*') ? 'bg-brand-50 text-brand-700 dark:bg-gray-700 dark:text-white' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700' }}"
+                        @if (request()->routeIs('stock-movements.*')) aria-current="page" @endif>
+                        <svg class="w-5 h-5 flex-shrink-0 transition duration-75
+                      {{ request()->routeIs('stock-movements.*') ? 'text-brand-600 dark:text-white' : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white' }}"
+                            fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                        </svg>
+                        <span class="nav-label truncate">Stock Movements</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="{{ route('categories.index') }}"
+                        class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors
+                  {{ request()->routeIs('categories.*') ? 'bg-brand-50 text-brand-700 dark:bg-gray-700 dark:text-white' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700' }}"
+                        @if (request()->routeIs('categories.*')) aria-current="page" @endif>
+                        <svg class="w-5 h-5 flex-shrink-0 transition duration-75
+                      {{ request()->routeIs('categories.*') ? 'text-brand-600 dark:text-white' : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white' }}"
+                            fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                        </svg>
+                        <span class="nav-label truncate">Categories</span>
+                    </a>
+                </li>
+
+
+
+
+            </ul>
+        </div>
+
+
+        <p
+            class="nav-section-label px-3 mb-2 mt-4 text-[10px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+            Support
+        </p>
+        <ul class="space-y-0.5">
+
+            <li>
+                <a href="{{ route('job-orders.index') }}"
+                    class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors
+                  {{ request()->routeIs('job-orders.*') ? 'bg-brand-50 text-brand-700 dark:bg-gray-700 dark:text-white' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700' }}"
+                    @if (request()->routeIs('job-orders.*')) aria-current="page" @endif>
+                    <svg class="w-5 h-5 flex-shrink-0 transition duration-75
+                      {{ request()->routeIs('job-orders.*') ? 'text-brand-600 dark:text-white' : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white' }}"
+                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 5h6m-4-2h2a2 2 0 012 2h1a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h1a2 2 0 012-2zm-1 7h6m-6 4h6m-6 4h4" />
+                    </svg>
+                    <span class="nav-label truncate">Job Orders</span>
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ route('customer-requests.index') }}"
+                    class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors
+                  {{ request()->routeIs('customer-requests.*') ? 'bg-brand-50 text-brand-700 dark:bg-gray-700 dark:text-white' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700' }}"
+                    @if (request()->routeIs('customer-requests.*')) aria-current="page" @endif>
+                    <svg class="w-5 h-5 flex-shrink-0 transition duration-75
+                      {{ request()->routeIs('customer-requests.*') ? 'text-brand-600 dark:text-white' : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white' }}"
+                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                    <span class="nav-label truncate">Customer Requests</span>
+                </a>
+            </li>
+
+        </ul>
+
+
         <p
             class="nav-section-label px-3 mb-2 mt-4 text-[10px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
             HR & Finance
@@ -258,7 +310,7 @@
                 </a>
             </li>
 
-             <li>
+            <li>
                 <a href="{{ route('payrolls.index') }}"
                     class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors
                   {{ request()->routeIs('payrolls.*') ? 'bg-brand-50 text-brand-700 dark:bg-gray-700 dark:text-white' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700' }}"
@@ -267,7 +319,8 @@
                       {{ request()->routeIs('payrolls.*') ? 'text-brand-600 dark:text-white' : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white' }}"
                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <rect x="4" y="3" width="16" height="18" rx="2" stroke-width="2" />
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 8h8M8 12h2M12 12h4M8 16h2M12 16h4" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M8 8h8M8 12h2M12 12h4M8 16h2M12 16h4" />
                     </svg>
                     <span class="nav-label truncate">Payroll</span>
                 </a>
@@ -283,7 +336,7 @@
                       {{ request()->routeIs('expenses.*') ? 'text-brand-600 dark:text-white' : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white' }}"
                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                          d="M3 7a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7zm0 2h18m-5 4h2" />
+                            d="M3 7a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7zm0 2h18m-5 4h2" />
                     </svg>
                     <span class="nav-label truncate">Expenses</span>
                 </a>
@@ -299,19 +352,19 @@
 
 
         <li>
-                <a href="{{ route('accounts.index') }}"
-                    class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors
+            <a href="{{ route('accounts.index') }}"
+                class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors
                   {{ request()->routeIs('accounts.*') ? 'bg-brand-50 text-brand-700 dark:bg-gray-700 dark:text-white' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700' }}"
-                    @if (request()->routeIs('accounts.*')) aria-current="page" @endif>
-                    <svg class="w-5 h-5 flex-shrink-0 transition duration-75
+                @if (request()->routeIs('accounts.*')) aria-current="page" @endif>
+                <svg class="w-5 h-5 flex-shrink-0 transition duration-75
                       {{ request()->routeIs('accounts.*') ? 'text-brand-600 dark:text-white' : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white' }}"
-                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M3 21h18M5 21V5a2 2 0 012-2h10a2 2 0 012 2v16M8 7h2m4 0h2M8 11h2m4 0h2M8 15h2m4 0h2M10 21v-3h4v3" />
-                    </svg>
-                    <span class="nav-label truncate">Accounts</span>
-                </a>
-            </li>
+                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 21h18M5 21V5a2 2 0 012-2h10a2 2 0 012 2v16M8 7h2m4 0h2M8 11h2m4 0h2M8 15h2m4 0h2M10 21v-3h4v3" />
+                </svg>
+                <span class="nav-label truncate">Accounts</span>
+            </a>
+        </li>
 
 
     </nav>

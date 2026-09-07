@@ -49,6 +49,11 @@ use App\Livewire\Admin\CustomerDetail\Index as CustomerDetailsIndex;
 // Accounts
 use App\Livewire\Admin\Account\Index as AccountsIndex;
 
+// Request
+use App\Livewire\Admin\JobOrder\Index as JobOrdersIndex;
+use App\Livewire\Admin\CustomerRequest\Index as CustomerRequestsIndex;
+
+
 Route::view('/', 'welcome');
 
 
@@ -92,6 +97,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/customers', CustomersIndex::class)->name('customers.index');
     Route::get('/customers/{customer}/details', CustomerDetailsIndex::class)->name('customer-details.index');
     Route::get('/accounts', AccountsIndex::class)->name('accounts.index');
+
+    Route::get('/job-orders', JobOrdersIndex::class)->name('job-orders.index');
+    Route::get('/customer-requests', CustomerRequestsIndex::class)->name('customer-requests.index');
 });
 
 
