@@ -19,8 +19,8 @@
                         @php
                             $previewMonths = max(1, (int) ($payForm['months'] ?? 1));
                             $previewStart = \Illuminate\Support\Carbon::parse($selectedBilling['period_start']);
-                            $previewEnd = $previewStart->copy()->addMonths($previewMonths)->subDay();
-                            $previewDueDate = $previewStart->copy()->addMonths($previewMonths)->subDay();
+                            $previewEnd = $previewStart->copy()->addMonthsNoOverflow($previewMonths)->subDay();
+                            $previewDueDate = $previewEnd->copy();
                             $previewAmountDue = (float) ($selectedBilling['amount_due'] ?? 0) * $previewMonths;
                             $previewRemainingBalance = max(0, $previewAmountDue - (float) ($selectedBilling['amount_paid'] ?? 0));
                         @endphp

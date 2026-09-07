@@ -132,7 +132,7 @@ class Index extends Component
         $maximumAllowedAmount = round($remainingBalance + $editedPaymentAmount, 2);
 
         if ($billing && $amount > $maximumAllowedAmount) {
-            $this->payErrors['amount'] = 'Payment amount cannot exceed the available balance of '.number_format($maximumAllowedAmount, 2).'.';
+            $this->payErrors['amount'] = 'Payment amount cannot exceed the remaining balance of '.number_format($maximumAllowedAmount, 2).'.';
         }
 
         if ($selectedMonths < 1 || $selectedMonths > 12) {
@@ -202,15 +202,12 @@ class Index extends Component
             }
 
             $paymentDate = Carbon::parse($this->payForm['date']);
-            $billingCycleDays = max(1, (int) ($billing->customer->billing_cycle_days ?? 32));
             $currentDueDate = $billing->due_date ? Carbon::parse($billing->due_date) : $paymentDate;
             $nextBillingAnchor = $paymentDate->lte($currentDueDate) ? $currentDueDate : $paymentDate;
 
             for ($monthOffset = 1; $monthOffset <= $selectedMonths; $monthOffset++) {
-                $nextPeriodStart = $monthOffset === 1
-                    ? $nextBillingAnchor->copy()
-                    : $nextBillingAnchor->copy()->addDays($billingCycleDays * ($monthOffset - 1) + 1);
-                $nextPeriodEnd = $nextPeriodStart->copy()->addDays($billingCycleDays);
+                $nextPeriodStart = $nextBillingAnchor->copy()->addMonthsNoOverflow($monthOffset - 1)->addDay();
+                $nextPeriodEnd = $nextBillingAnchor->copy()->addMonthsNoOverflow($monthOffset);
                 $nextDueDate = $nextPeriodEnd->copy();
 
                 $nextBilling = Billing::create([

@@ -240,8 +240,7 @@ class Index extends Component
 
             if ($customer->status === 'active') {
                 $start = \Illuminate\Support\Carbon::parse($customer->latest_billing_date);
-                $cycleDays = max(1, (int) $customer->billing_cycle_days);
-                $end = $start->copy()->addDays($cycleDays - 1);
+                $end = $start->copy()->addMonthNoOverflow()->subDay();
 
                 \App\Models\Billing::create([
                     'customer_id' => $customer->id,
@@ -281,7 +280,7 @@ class Index extends Component
 
         foreach ($billings as $index => $billing) {
             if ($index === 0) {
-                $periodEnd = $billingStartDate->copy()->addDays($billingCycleDays - 1);
+                $periodEnd = $billingStartDate->copy()->addMonthNoOverflow()->subDay();
                 $billing->period_start = $billingStartDate->toDateString();
                 $billing->period_end = $periodEnd->toDateString();
                 $billing->due_date = $periodEnd->toDateString();
