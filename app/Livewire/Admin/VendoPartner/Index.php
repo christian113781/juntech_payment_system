@@ -15,6 +15,8 @@ class Index extends Component
 {
     public array $partners = [];
 
+    public array $printPartners = [];
+
     public array $areaOptions = [];
 
     public array $assignableUnits = [];
@@ -27,7 +29,7 @@ class Index extends Component
 
     public string $sortBy = 'urgency';
 
-    public int $perPage = 10;
+    public int $perPage = 40;
 
     public int $currentPage = 1;
 
@@ -131,16 +133,16 @@ class Index extends Component
             $needle = strtolower(trim($this->search));
 
             $query->where(function ($q) use ($needle) {
-                $q->whereRaw('LOWER(name) LIKE ?', ['%' . $needle . '%'])
-                    ->orWhereRaw('LOWER(address) LIKE ?', ['%' . $needle . '%'])
-                    ->orWhereRaw('LOWER(contact_number) LIKE ?', ['%' . $needle . '%'])
-                    ->orWhereRaw('LOWER(status) LIKE ?', ['%' . $needle . '%'])
+                $q->where('name', 'like', '%' . $needle . '%')
+                    ->orWhere('address', 'like', '%' . $needle . '%')
+                    ->orWhere('contact_number', 'like', '%' . $needle . '%')
+                    ->orWhere('status', 'like', '%' . $needle . '%')
                     ->orWhereHas('area', function ($areaQuery) use ($needle) {
-                        $areaQuery->whereRaw('LOWER(name) LIKE ?', ['%' . $needle . '%']);
+                        $areaQuery->where('name', 'like', '%' . $needle . '%');
                     })
                     ->orWhereHas('unit', function ($unitQuery) use ($needle) {
-                        $unitQuery->whereRaw('LOWER(name) LIKE ?', ['%' . $needle . '%'])
-                            ->orWhereRaw('LOWER(key) LIKE ?', ['%' . $needle . '%']);
+                        $unitQuery->where('name', 'like', '%' . $needle . '%')
+                            ->orWhere('key', 'like', '%' . $needle . '%');
                     });
             });
         }
@@ -178,11 +180,10 @@ class Index extends Component
                 $daysLeft = $partner['days_left'];
 
                 return match ($this->collectionFilter) {
-                    'overdue' => $daysLeft !== null && $daysLeft < 0,
-                    'due_today' => $daysLeft === 0,
-                    'due_soon' => $daysLeft !== null && $daysLeft >= 0 && $daysLeft <= 32,
+                    'overdue' => $daysLeft !== null && $daysLeft <= 0,
+                    'due_soon' => $daysLeft !== null && $daysLeft > 0 && $daysLeft <= 32,
                     'active' => ($partner['status'] ?? '') === 'active',
-                    'unassigned' => ($partner['status'] ?? '') === 'unassigned',
+                    'unassigned' => empty($partner['unit_id']) || ($partner['status'] ?? '') === 'unassigned',
                     default => true,
                 };
             }));
@@ -212,6 +213,7 @@ class Index extends Component
         }
 
         $this->totalPartners = count($this->partners);
+        $this->printPartners = $this->partners;
         $this->perPage = max(1, $this->perPage);
 
         $totalPages = max(1, (int) ceil($this->totalPartners / $this->perPage));

@@ -7,13 +7,23 @@
             </p>
         </div>
 
-        <button type="button" wire:click="openCreateModal()"
-            class="flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-700 min-h-[44px]">
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-            </svg>
-            Add Partner
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="window.print()"
+                class="flex min-h-[44px] items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 shadow-sm transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5h-2m-2-4H8v7h8v-7z" />
+                </svg>
+                Print
+            </button>
+
+            <button type="button" wire:click="openCreateModal()"
+                class="flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-700 min-h-[44px]">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                Add Partner
+            </button>
+        </div>
     </div>
 
     <section aria-label="Vendo partner summary">
@@ -68,6 +78,47 @@
                 </div>
             </div>
         </div>
+    </section>
+
+    <section class="print-area vendo-partner-print" aria-label="Printable Vendo partner report">
+        <table class="mt-5 w-full border-collapse text-xs">
+            <thead>
+                <tr class="border-b-2 border-gray-800 text-left">
+                    <th class="px-2 py-2">Partner</th>
+                    <th class="px-2 py-2">Area</th>
+                    <th class="px-2 py-2">Contact</th>
+                    <th class="px-2 py-2">Assigned Unit</th>
+                    <th class="px-2 py-2">Status</th>
+                    <th class="px-2 py-2 text-right">Share Rate</th>
+                    <th class="px-2 py-2">Last Collection</th>
+                    <th class="px-2 py-2">Collection Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($printPartners as $partner)
+                    @php
+                        $printDaysLeft = $partner['days_left'];
+                        $printCollectionStatus = $printDaysLeft === null
+                            ? 'No collection recorded'
+                            : ($printDaysLeft <= 0
+                                ? ($printDaysLeft === 0 ? 'Due today' : abs($printDaysLeft) . ' day' . (abs($printDaysLeft) === 1 ? '' : 's') . ' overdue')
+                                : $printDaysLeft . ' day' . ($printDaysLeft === 1 ? '' : 's') . ' left');
+                    @endphp
+                    <tr class="border-b border-gray-300">
+                        <td class="px-2 py-2">{{ $partner['name'] }}</td>
+                        <td class="px-2 py-2">{{ $partner['area_name'] ?: '—' }}</td>
+                        <td class="px-2 py-2">{{ $partner['contact_number'] ?: '—' }}</td>
+                        <td class="px-2 py-2">{{ $partner['unit_name'] ?: 'Unassigned' }}</td>
+                        <td class="px-2 py-2">{{ ucfirst($partner['status']) }}</td>
+                        <td class="px-2 py-2 text-right">{{ number_format((float) $partner['share_rate'], 0) }}%</td>
+                        <td class="px-2 py-2">{{ $partner['last_collected_at'] ?: '—' }}</td>
+                        <td class="px-2 py-2">{{ $printCollectionStatus }}</td>
+                    </tr>
+                @empty
+                    <tr><td colspan="8" class="px-2 py-4">No Vendo partners found.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
     </section>
 
     @if ($showCreateModal || $showEditModal)
@@ -315,7 +366,7 @@
                 <svg class="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0" />
                 </svg>
-                <input type="search" wire:model.live.debounce.300ms="search" placeholder="Search partner, area, or unit…"
+                <input type="search" wire:model.live.debounce.300ms="search" placeholder="Search partner, area, or unit..."
                     class="w-full rounded-lg border border-gray-200 bg-gray-50 py-2.5 ps-9 pe-4 text-sm text-gray-700 outline-none transition-colors placeholder:text-gray-400 focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-100 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
                     aria-label="Search partners">
             </div>
@@ -325,8 +376,7 @@
                     $collectionFilters = [
                         ['value' => 'all', 'label' => 'All'],
                         ['value' => 'overdue', 'label' => 'Overdue'],
-                        ['value' => 'due_today', 'label' => 'Due Today'],
-                        ['value' => 'due_soon', 'label' => 'Ready for Collection'],
+                        ['value' => 'due_soon', 'label' => 'On Time'],
                         ['value' => 'active', 'label' => 'Active'],
                         ['value' => 'unassigned', 'label' => 'Unassigned'],
                     ];

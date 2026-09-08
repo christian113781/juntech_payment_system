@@ -108,6 +108,56 @@ class VendoPartnerManagementTest extends TestCase
             ->assertSee('Last Collection');
     }
 
+    public function test_vendo_partner_unassigned_filter_matches_unassigned_units(): void
+    {
+        $area = Area::create([
+            'code' => 'AREA-03',
+            'name' => 'Cebu City',
+        ]);
+
+        VendoPartner::create([
+            'area_id' => $area->id,
+            'name' => 'Unassigned Partner',
+            'contact_number' => '09181234567',
+            'address' => 'Cebu City',
+            'status' => 'active',
+            'share_rate' => 25.00,
+            'last_collected_at' => now()->subDays(12)->toDateString(),
+            'collection_interval_days' => 32,
+        ]);
+
+        Livewire::test(Index::class)
+            ->set('collectionFilter', 'unassigned')
+            ->call('loadPartners')
+            ->assertSet('totalPartners', 1)
+            ->assertSet('partners.0.name', 'Unassigned Partner');
+    }
+
+    public function test_vendo_partner_due_today_filter_matches_due_partners(): void
+    {
+        $area = Area::create([
+            'code' => 'AREA-03',
+            'name' => 'Davao City',
+        ]);
+
+        VendoPartner::create([
+            'area_id' => $area->id,
+            'name' => 'Due Today Partner',
+            'contact_number' => '09181234568',
+            'address' => 'Davao City',
+            'status' => 'active',
+            'share_rate' => 30.00,
+            'last_collected_at' => now()->subDays(32)->toDateString(),
+            'collection_interval_days' => 32,
+        ]);
+
+        Livewire::test(Index::class)
+            ->set('collectionFilter', 'due_today')
+            ->call('loadPartners')
+            ->assertSet('totalPartners', 1)
+            ->assertSet('partners.0.name', 'Due Today Partner');
+    }
+
     public function test_vendo_partner_page_can_delete_a_partner(): void
     {
         $area = Area::create([
