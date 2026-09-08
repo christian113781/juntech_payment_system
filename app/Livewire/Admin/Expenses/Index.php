@@ -283,6 +283,10 @@ class Index extends Component
         }
 
         $averageExpense = $this->totalExpenses > 0 ? $filteredTotal / $this->totalExpenses : 0;
+        $monthlyExpense = (float) CompanyExpense::query()
+            ->whereMonth('expense_date', now()->month)
+            ->whereYear('expense_date', now()->year)
+            ->sum('amount');
 
         return view('livewire.admin.expenses.index', [
             'expenses' => $this->expenses,
@@ -294,6 +298,7 @@ class Index extends Component
             'filteredTotal' => $filteredTotal,
             'topCategory' => $topCategory ?: '—',
             'averageExpense' => $averageExpense,
+            'monthlyExpense' => $monthlyExpense,
             'deleteExpense' => $this->deletingExpenseId ? CompanyExpense::with('category')->find($this->deletingExpenseId) : null,
         ]);
     }

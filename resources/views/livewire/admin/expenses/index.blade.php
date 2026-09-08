@@ -39,8 +39,8 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Transactions</p>
-                    <p class="text-lg font-bold text-gray-900 dark:text-white">{{ $totalExpenses }}</p>
+                    <p class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Monthly Expense</p>
+                    <p class="text-lg font-bold text-gray-900 dark:text-white">₱{{ number_format($monthlyExpense, 2) }}</p>
                 </div>
             </div>
         </div>
