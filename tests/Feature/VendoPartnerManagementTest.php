@@ -81,6 +81,33 @@ class VendoPartnerManagementTest extends TestCase
         ]);
     }
 
+    public function test_vendo_partner_modal_has_last_collection_field(): void
+    {
+        $area = Area::create([
+            'code' => 'AREA-03',
+            'name' => 'Tagum City',
+        ]);
+
+        $partner = VendoPartner::create([
+            'area_id' => $area->id,
+            'name' => 'Last Collection Partner',
+            'contact_number' => '09181234572',
+            'address' => 'Tagum City',
+            'status' => 'active',
+            'share_rate' => 40.00,
+            'last_collected_at' => now()->subDays(7)->toDateString(),
+        ]);
+
+        $component = Livewire::test(Index::class)
+            ->call('openCreateModal')
+            ->assertSet('showCreateModal', true)
+            ->assertSee('Last Collection');
+
+        $component->call('openEditModal', $partner->id)
+            ->assertSet('lastCollectedAt', now()->subDays(7)->toDateString())
+            ->assertSee('Last Collection');
+    }
+
     public function test_vendo_partner_page_can_delete_a_partner(): void
     {
         $area = Area::create([

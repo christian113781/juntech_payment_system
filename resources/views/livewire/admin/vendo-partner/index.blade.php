@@ -71,17 +71,17 @@
     </section>
 
     @if ($showCreateModal || $showEditModal)
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-            <div class="w-full max-w-lg overflow-y-auto rounded-[1.25rem] bg-white shadow-card dark:bg-gray-800" style="max-height: min(90dvh, 42rem);">
-                <div class="sticky top-0 z-10 flex items-start justify-between gap-3 rounded-t-[1.25rem] border-b border-gray-100 bg-white px-6 py-5">
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-2 sm:p-4">
+            <div class="w-[calc(100vw-0.75rem)] max-w-lg overflow-hidden rounded-[1.25rem] bg-white shadow-card dark:bg-gray-800 sm:max-w-lg">
+                <div class="flex items-start justify-between gap-3 rounded-t-[1.25rem] border-b border-gray-100 bg-white px-3 py-3 sm:px-6 sm:py-5">
                     <div>
-                        <h2 class="text-lg font-bold text-gray-900 dark:text-white">
+                        <h2 class="text-base font-bold text-gray-900 dark:text-white sm:text-lg">
                             {{ $showEditModal ? 'Edit Partner' : 'Add New Partner' }}
                         </h2>
                         @if (! $showEditModal)
-                            <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">New partner will start as Unassigned</p>
+                            <p class="mt-1 text-[11px] text-gray-400 dark:text-gray-500 sm:text-xs">New partner will start as Unassigned</p>
                         @else
-                            <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">Update the partner details below.</p>
+                            <p class="mt-1 text-[11px] text-gray-400 dark:text-gray-500 sm:text-xs">Update the partner details below.</p>
                         @endif
                     </div>
 
@@ -94,7 +94,7 @@
                     </button>
                 </div>
 
-                <div class="space-y-4 px-6 py-5">
+                <div class="space-y-3 px-3 py-3 sm:space-y-4 sm:px-6 sm:py-5">
                     <div>
                         <label for="partner-name" class="mb-1.5 block text-xs font-semibold text-gray-600 dark:text-gray-300">Partner Name <span class="text-red-500">*</span></label>
                         <input id="partner-name" type="text" wire:model="partnerName" class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-700 placeholder:text-gray-400 outline-none transition focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-100 @error('partnerName') border-red-300 ring-red-100 @enderror" placeholder="e.g. Juan Store">
@@ -103,7 +103,7 @@
                         @enderror
                     </div>
 
-                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div class="grid grid-cols-2 gap-2 sm:gap-4">
                         <div>
                             <label for="partner-area" class="mb-1.5 block text-xs font-semibold text-gray-600 dark:text-gray-300">Area <span class="text-red-500">*</span></label>
                             <select id="partner-area" wire:model="partnerAreaId" class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-100 @error('partnerAreaId') border-red-300 ring-red-100 @enderror">
@@ -128,7 +128,7 @@
 
                     <div>
                         <label for="partner-address" class="mb-1.5 block text-xs font-semibold text-gray-600 dark:text-gray-300">Address</label>
-                        <textarea id="partner-address" rows="2" wire:model="partnerAddress" class="w-full resize-none rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-700 placeholder:text-gray-400 outline-none transition focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-100 @error('partnerAddress') border-red-300 ring-red-100 @enderror" placeholder="e.g. 123 Rizal St., Brgy. 1"></textarea>
+                        <textarea id="partner-address" rows="1" wire:model="partnerAddress" class="w-full resize-none rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-700 placeholder:text-gray-400 outline-none transition focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-100 @error('partnerAddress') border-red-300 ring-red-100 @enderror" placeholder="e.g. 123 Rizal St., Brgy. 1"></textarea>
                         @error('partnerAddress')
                             <p class="mt-1 text-xs text-red-500" role="alert">{{ $message }}</p>
                         @enderror
@@ -142,13 +142,13 @@
                                 <option value="{{ $unit['id'] }}">{{ $unit['name'] }}{{ !empty($unit['key']) ? ' — ' . $unit['key'] : '' }}</option>
                             @endforeach
                         </select>
-                       <p class="mt-1.5 text-xs text-gray-400">Only Ready units are shown. Assigning a unit will set it to <strong class="text-brand-600">Assigned</strong>.</p>
+                       <p class="mt-1.5 text-xs text-gray-400"> Assigning a unit will set it to <strong class="text-brand-600">Assigned</strong>.</p>
                         @error('partnerUnitId')
                             <p class="mt-1 text-xs text-red-500" role="alert">{{ $message }}</p>
                         @enderror
                     </div>
 
-                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div class="grid grid-cols-2 gap-2 sm:gap-4">
                         <div>
                             <label for="partner-status" class="mb-1.5 block text-xs font-semibold text-gray-600 dark:text-gray-300">Status <span class="text-red-500">*</span></label>
                             <select id="partner-status" wire:model="partnerStatus" class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-100 @error('partnerStatus') border-red-300 ring-red-100 @enderror">
@@ -169,9 +169,17 @@
                             @enderror
                         </div>
                     </div>
+
+                    <div>
+                        <label for="last-collected-at" class="mb-1.5 block text-xs font-semibold text-gray-600 dark:text-gray-300">Last Collection</label>
+                        <input id="last-collected-at" type="date" wire:model="lastCollectedAt" max="{{ now()->toDateString() }}" class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-100 @error('lastCollectedAt') border-red-300 ring-red-100 @enderror">
+                        @error('lastCollectedAt')
+                            <p class="mt-1 text-xs text-red-500" role="alert">{{ $message }}</p>
+                        @enderror
+                    </div>
                 </div>
 
-                <div class="flex items-center justify-end gap-3 rounded-b-[1.25rem] border-t border-gray-100 bg-white px-6 py-4">
+                <div class="grid grid-cols-2 gap-2 rounded-b-[1.25rem] border-t border-gray-100 bg-white px-3 py-3 sm:flex sm:items-center sm:justify-end sm:gap-3 sm:px-6 sm:py-4">
                     <button type="button" wire:click="{{ $showEditModal ? 'closeEditModal' : 'closeCreateModal' }}()"
                         class="min-h-[44px] rounded-xl border border-gray-200 bg-white px-5 py-2.5 text-sm font-semibold text-gray-600 transition-colors hover:bg-gray-50">
                         Cancel
@@ -198,12 +206,12 @@
             $ownerAmount = round($collectionTotal - $partnerShare, 2);
         @endphp
 
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4">
-            <div class="w-full max-w-md overflow-hidden rounded-[1.25rem] bg-white shadow-card">
-                <div class="flex items-center justify-between border-b border-gray-100 px-6 py-5">
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-2 sm:p-4">
+            <div class="w-[calc(100vw-0.75rem)] max-w-md overflow-hidden rounded-[1.25rem] bg-white shadow-card sm:w-full">
+                <div class="flex items-center justify-between border-b border-gray-100 px-3 py-3 sm:px-6 sm:py-5">
                     <div>
-                        <h2 class="text-[1.05rem] font-bold text-gray-900">Record Collection</h2>
-                        <p class="mt-1 text-sm text-gray-500">{{ $collectingPartner?->name ?? 'Partner' }}</p>
+                        <h2 class="text-base font-bold text-gray-900 sm:text-[1.05rem]">Record Collection</h2>
+                        <p class="mt-1 text-xs text-gray-500 sm:text-sm">{{ $collectingPartner?->name ?? 'Partner' }}</p>
                     </div>
 
                     <button type="button" wire:click="closeCollectModal()"
@@ -215,7 +223,7 @@
                     </button>
                 </div>
 
-                <div class="space-y-4 px-6 py-5">
+                <div class="space-y-3 px-3 py-3 sm:space-y-4 sm:px-6 sm:py-5">
                     <div>
                         <label for="collection-date" class="mb-1.5 block text-xs font-semibold text-gray-600">Collection Date <span class="text-red-500">*</span></label>
                         <div class="relative">
@@ -258,7 +266,7 @@
                     </div>
                 </div>
 
-                <div class="flex items-center justify-end gap-3 border-t border-gray-100 bg-white px-6 py-4">
+                <div class="flex flex-col-reverse gap-2 border-t border-gray-100 bg-white px-3 py-3 sm:flex-row sm:items-center sm:justify-end sm:gap-3 sm:px-6 sm:py-4">
                     <button type="button" wire:click="closeCollectModal()"
                         class="min-h-[44px] rounded-xl px-5 py-2.5 text-sm font-semibold text-gray-500 transition-colors hover:bg-gray-100">
                         Cancel
@@ -273,8 +281,8 @@
     @endif
 
     @if ($deletePartnerId)
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-            <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-card dark:bg-gray-800">
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-2 sm:p-4">
+            <div class="w-[calc(100vw-0.75rem)] max-w-md rounded-2xl bg-white p-4 shadow-card dark:bg-gray-800 sm:p-6">
                 <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-red-50 dark:bg-red-900/20" aria-hidden="true">
                     <svg class="h-5 w-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9.5 3h5a1 1 0 011 1v3h-7V4a1 1 0 011-1z" />
