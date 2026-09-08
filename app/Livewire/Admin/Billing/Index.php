@@ -405,6 +405,7 @@ class Index extends Component
 
         return view('livewire.admin.billing.index', [
             'filteredBillings' => $paginatedBillings,
+            'printBillings' => $filteredBillings,
             'summary' => $summary,
             'selectedBilling' => $this->selectedBillingId ? collect($paginatedBillings)->firstWhere('id', $this->selectedBillingId) : null,
             'totalPages' => $totalPages,

@@ -103,6 +103,13 @@
             <h1 class="text-xl font-bold text-gray-900 sm:text-2xl">Billing</h1>
             <p class="mt-0.5 text-sm text-gray-500">See who's billed, who's paid, and who still owes for the selected period</p>
         </div>
+        <button type="button" onclick="window.print()"
+            class="flex min-h-[44px] items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 shadow-sm transition-colors hover:bg-gray-50">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5h-2m-2-4H8v7h8v-7z" />
+            </svg>
+            Print PDF
+        </button>
     </div>
 
     <section aria-label="Billing summary" class="grid grid-cols-2 gap-4 xl:grid-cols-4">
@@ -150,6 +157,37 @@
                 </div>
             </div>
         </div>
+    </section>
+
+    <section class="print-area billing-print" aria-label="Printable billing report">
+        <table class="w-full border-collapse text-xs">
+            <thead>
+                <tr class="border-b-2 border-gray-800 text-left">
+                    <th class="px-2 py-2">Customer</th>
+                    <th class="px-2 py-2">Area</th>
+                    <th class="px-2 py-2">Billing Period</th>
+                    <th class="px-2 py-2 text-right">Amount Due</th>
+                    <th class="px-2 py-2 text-right">Amount Paid</th>
+                    <th class="px-2 py-2 text-right">Balance</th>
+                    <th class="px-2 py-2">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($printBillings as $billing)
+                    <tr class="border-b border-gray-300">
+                        <td class="px-2 py-2">{{ $billing['name'] }}</td>
+                        <td class="px-2 py-2">{{ $billing['area'] }}</td>
+                        <td class="px-2 py-2">{{ \Illuminate\Support\Carbon::parse($billing['period_start'])->format('M d, Y') }} – {{ \Illuminate\Support\Carbon::parse($billing['period_end'])->format('M d, Y') }}</td>
+                        <td class="px-2 py-2 text-right">₱{{ number_format($billing['amount_due'], 2) }}</td>
+                        <td class="px-2 py-2 text-right">₱{{ number_format($billing['amount_paid'], 2) }}</td>
+                        <td class="px-2 py-2 text-right">₱{{ number_format($billing['balance'], 2) }}</td>
+                        <td class="px-2 py-2">{{ $billing['status_label'] }}</td>
+                    </tr>
+                @empty
+                    <tr><td colspan="7" class="px-2 py-4">No billing records found.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
     </section>
 
     <section class="rounded-2xl bg-white shadow-card">
