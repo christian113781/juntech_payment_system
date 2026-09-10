@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Livewire\Admin\Billing\Index as BillingIndex;
+use App\Livewire\Admin\Customer\Index as CustomerIndex;
 use App\Models\Area;
 use App\Models\Billing;
 use App\Models\Customer;
@@ -13,6 +14,38 @@ use Tests\TestCase;
 class BillingManagementTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_customer_save_creates_first_billing_with_cycle_day_window_from_latest_billing_date(): void
+    {
+        $area = Area::factory()->create([
+            'name' => 'Main Area',
+        ]);
+
+        Livewire::test(CustomerIndex::class)
+            ->set('name', 'Cycle Customer')
+            ->set('areaId', (string) $area->id)
+            ->set('contactNumber', '09171234567')
+            ->set('address', 'Sample address')
+            ->set('monthlyPrice', '1000')
+            ->set('billingStartDate', '2026-09-10')
+            ->set('billingCycleDays', '10')
+            ->set('status', 'active')
+            ->set('remarks', '')
+            ->call('saveCustomer');
+
+        $customer = Customer::query()->where('name', 'Cycle Customer')->firstOrFail();
+
+        $this->assertDatabaseHas('billings', [
+            'customer_id' => $customer->id,
+            'period_start' => '2026-09-10',
+            'period_end' => '2026-09-19',
+            'due_date' => '2026-09-20',
+            'amount_due' => 1000,
+            'amount_paid' => 0,
+            'balance' => 1000,
+            'status' => 'unpaid',
+        ]);
+    }
 
     public function test_payment_creates_next_cycle_bill_and_keeps_latest_future_bill_on_time(): void
     {

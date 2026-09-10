@@ -51,7 +51,7 @@ class Index extends Component
 
     public string $billingStartDate = '';
 
-    public string $billingCycleDays = '32';
+    public string $billingCycleDays = '30';
 
     public string $status = 'active';
 
@@ -239,17 +239,18 @@ class Index extends Component
             $customer = Customer::create($payload);
 
             if ($customer->status === 'active') {
-                $start = \Illuminate\Support\Carbon::parse($customer->latest_billing_date);
-                $end = $start->copy()->addMonthNoOverflow()->subDay();
+                $start = Carbon::parse($customer->latest_billing_date);
+                $periodEnd = $start->copy()->addDays((int) $customer->billing_cycle_days - 1);
+                $dueDate = $start->copy()->addDays((int) $customer->billing_cycle_days);
 
-                \App\Models\Billing::create([
+                Billing::create([
                     'customer_id' => $customer->id,
                     'period_start' => $start->toDateString(),
-                    'period_end' => $end->toDateString(),
+                    'period_end' => $periodEnd->toDateString(),
                     'amount_due' => $customer->monthly_price,
                     'amount_paid' => 0,
                     'balance' => $customer->monthly_price,
-                    'due_date' => $end->toDateString(),
+                    'due_date' => $dueDate->toDateString(),
                     'status' => 'unpaid',
                     'remarks' => 'Auto-generated billing for new customer',
                 ]);
@@ -280,10 +281,12 @@ class Index extends Component
 
         foreach ($billings as $index => $billing) {
             if ($index === 0) {
-                $periodEnd = $billingStartDate->copy()->addMonthNoOverflow()->subDay();
+                $periodEnd = $billingStartDate->copy()->addDays($billingCycleDays - 1);
+                $dueDate = $billingStartDate->copy()->addDays($billingCycleDays);
+
                 $billing->period_start = $billingStartDate->toDateString();
                 $billing->period_end = $periodEnd->toDateString();
-                $billing->due_date = $periodEnd->toDateString();
+                $billing->due_date = $dueDate->toDateString();
             }
 
             $amountPaid = (float) $billing->paymentAllocations->sum('amount');
@@ -373,7 +376,7 @@ class Index extends Component
         $this->address = '';
         $this->monthlyPrice = '';
         $this->billingStartDate = today()->toDateString();
-        $this->billingCycleDays = '32';
+        $this->billingCycleDays = '30';
         $this->status = 'active';
         $this->remarks = '';
     }

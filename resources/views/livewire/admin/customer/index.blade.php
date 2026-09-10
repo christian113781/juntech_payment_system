@@ -143,7 +143,7 @@
 
                         <div>
                             <label for="customer-cycle" class="mb-1.5 block text-xs font-semibold text-gray-600 dark:text-gray-300">Billing Cycle (days) <span class="text-red-500">*</span></label>
-                            <input id="customer-cycle" type="number" min="1" step="1" wire:model="billingCycleDays" class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-700 outline-none transition-colors placeholder:text-gray-400 focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-100 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 @error('billingCycleDays') border-red-300 bg-red-50 @enderror" placeholder="32">
+                            <input id="customer-cycle" type="number" min="1" step="1" wire:model="billingCycleDays" class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-700 outline-none transition-colors placeholder:text-gray-400 focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-100 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 @error('billingCycleDays') border-red-300 bg-red-50 @enderror" placeholder="30">
                             @error('billingCycleDays')
                                 <p class="mt-1 text-xs text-red-500" role="alert">{{ $message }}</p>
                             @enderror
