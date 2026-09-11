@@ -35,6 +35,8 @@ class Index extends Component
 
     public bool $showAssignModal = false;
 
+    public bool $showStatusModal = false;
+
     public bool $showBulkCreateModal = false;
 
     public ?int $editingUnitId = null;
@@ -42,6 +44,8 @@ class Index extends Component
     public ?int $viewingUnitId = null;
 
     public ?int $assigningUnitId = null;
+
+    public ?int $statusUnitId = null;
 
     public ?int $assignPartnerId = null;
 
@@ -339,6 +343,24 @@ class Index extends Component
         $this->assignError = null;
     }
 
+    public function openStatusModal(int $unitId): void
+    {
+        $unit = VendoUnit::findOrFail($unitId);
+
+        if ($unit->status === 'retired') {
+            return;
+        }
+
+        $this->statusUnitId = $unit->id;
+        $this->showStatusModal = true;
+    }
+
+    public function closeStatusModal(): void
+    {
+        $this->showStatusModal = false;
+        $this->statusUnitId = null;
+    }
+
     public function confirmAssign(): void
     {
         if (! $this->assigningUnitId || ! $this->assignPartnerId) {
@@ -390,6 +412,7 @@ class Index extends Component
 
         session()->flash('success', $unit->name . ' marked as repair.');
         $this->dispatch('toast', message: $unit->name . ' marked as repair.');
+        $this->closeStatusModal();
         $this->loadUnits();
     }
 
@@ -405,6 +428,7 @@ class Index extends Component
 
         session()->flash('success', $unit->name . ' marked as ready.');
         $this->dispatch('toast', message: $unit->name . ' marked as ready.');
+        $this->closeStatusModal();
         $this->loadUnits();
     }
 
@@ -512,6 +536,7 @@ class Index extends Component
             'endItem' => $endItem,
             'totalPages' => $totalPages,
             'deleteUnit' => $this->deleteUnitId ? VendoUnit::find($this->deleteUnitId) : null,
+            'statusUnit' => $this->statusUnitId ? VendoUnit::find($this->statusUnitId) : null,
         ]);
     }
 }

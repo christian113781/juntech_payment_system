@@ -364,6 +364,55 @@
         </div>
     @endif
 
+    @if ($showStatusModal)
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/55 p-4">
+            <div class="w-full max-w-md rounded-[1.25rem] bg-white shadow-card dark:bg-gray-800">
+                <div class="flex items-center justify-between border-b border-gray-100 px-6 py-5 dark:border-gray-700">
+                    <div>
+                        <h2 class="text-lg font-bold text-gray-900 dark:text-white">Change Unit Status</h2>
+                        <div class="mt-1 flex items-center gap-2">
+                            <p class="text-xs text-gray-400 dark:text-gray-500">{{ $statusUnit?->name ?? 'Vendo unit' }}</p>
+                            <span class="inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold
+                                @if ($statusUnit?->status === 'ready') bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300
+                                @elseif ($statusUnit?->status === 'assigned') bg-brand-50 text-brand-700 dark:bg-brand-900/20 dark:text-brand-300
+                                @elseif ($statusUnit?->status === 'repair') bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-300
+                                @else bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300 @endif">
+                                {{ ucfirst($statusUnit?->status ?? 'unknown') }}
+                            </span>
+                        </div>
+                    </div>
+                    <button type="button" wire:click="closeStatusModal()" class="rounded-xl p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700" aria-label="Close dialog">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="space-y-3 px-6 py-5">
+                    <button type="button" wire:click="markRepair({{ $statusUnitId }})" wire:loading.attr="disabled" wire:target="markRepair" @disabled($statusUnit?->status === 'repair')
+                        class="flex min-h-[48px] w-full items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-left text-sm font-semibold text-amber-700 transition-colors hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-amber-900/40 dark:bg-amber-900/20 dark:text-amber-300">
+                        <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l6.837-5.63" />
+                        </svg>
+                        <span>Mark for repair</span>
+                    </button>
+
+                    <button type="button" wire:click="markReady({{ $statusUnitId }})" wire:loading.attr="disabled" wire:target="markReady" @disabled($statusUnit?->status === 'ready')
+                        class="flex min-h-[48px] w-full items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-left text-sm font-semibold text-emerald-700 transition-colors hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-emerald-900/40 dark:bg-emerald-900/20 dark:text-emerald-300">
+                        <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 3" />
+                        </svg>
+                        <span>Set ready</span>
+                    </button>
+                </div>
+
+                <div class="flex justify-end border-t border-gray-100 px-6 py-4 dark:border-gray-700">
+                    <button type="button" wire:click="closeStatusModal()" class="min-h-[44px] rounded-xl px-5 py-2.5 text-sm font-semibold text-gray-500 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700">Cancel</button>
+                </div>
+            </div>
+        </div>
+    @endif
+
     <section aria-label="Vendo unit list" class="rounded-2xl bg-white shadow-card dark:bg-gray-800">
         <div class="flex flex-col gap-3 border-b border-gray-100 p-5 dark:border-gray-700 lg:flex-row lg:items-center">
             <div class="relative max-w-sm flex-1">
@@ -424,50 +473,44 @@
                             <td class="max-w-[14rem] truncate px-5 py-3 text-gray-500 dark:text-gray-400" title="{{ $unit['condition_notes'] }}">{{ $unit['condition_notes'] ?: '—' }}</td>
                             <td class="px-5 py-3 text-end">
                                 <div class="flex items-center justify-end gap-1">
-                                    <button type="button" wire:click="openViewModal({{ $unit['id'] }})" class="rounded-lg p-2 text-gray-400 transition-colors hover:bg-violet-50 hover:text-violet-600" aria-label="View {{ $unit['name'] }}">
+                                    <button type="button" wire:click="openViewModal({{ $unit['id'] }})" class="rounded-lg p-2 text-brand-600 transition-colors hover:bg-brand-50 hover:text-brand-700" aria-label="View {{ $unit['name'] }}" title="View unit">
                                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178zM15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                         </svg>
                                     </button>
-                                    <button type="button" wire:click="openEditModal({{ $unit['id'] }})" class="rounded-lg p-2 text-gray-400 transition-colors hover:bg-brand-50 hover:text-brand-600" aria-label="Edit {{ $unit['name'] }}">
+                                    <button type="button" wire:click="openEditModal({{ $unit['id'] }})" class="rounded-lg p-2 text-amber-600 transition-colors hover:bg-amber-50 hover:text-amber-700" aria-label="Edit {{ $unit['name'] }}" title="Edit unit">
                                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                         </svg>
                                     </button>
 
                                     @if ($unit['status'] === 'ready')
-                                        <button type="button" wire:click="openAssignModal({{ $unit['id'] }})" class="rounded-lg p-2 text-gray-400 transition-colors hover:bg-brand-50 hover:text-brand-600" aria-label="Assign {{ $unit['name'] }}">
+                                        <button type="button" wire:click="openAssignModal({{ $unit['id'] }})" class="rounded-lg p-2 text-emerald-600 transition-colors hover:bg-emerald-50 hover:text-emerald-700" aria-label="Assign {{ $unit['name'] }}" title="Assign unit">
                                             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                                             </svg>
                                         </button>
                                     @elseif ($unit['status'] === 'assigned')
-                                        <button type="button" wire:click="unassignUnit({{ $unit['id'] }})" class="rounded-lg p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600" aria-label="Unassign {{ $unit['name'] }}">
+                                        <button type="button" wire:click="unassignUnit({{ $unit['id'] }})" class="rounded-lg p-2 text-orange-600 transition-colors hover:bg-orange-50 hover:text-orange-700" aria-label="Unassign {{ $unit['name'] }}" title="Unassign unit">
                                             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
                                             </svg>
                                         </button>
-                                    @elseif ($unit['status'] === 'repair')
-                                        <button type="button" wire:click="markReady({{ $unit['id'] }})" class="rounded-lg p-2 text-gray-400 transition-colors hover:bg-emerald-50 hover:text-emerald-600" aria-label="Mark {{ $unit['name'] }} ready">
-                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 3" />
-                                            </svg>
-                                        </button>
-                                    @else
-                                        <button type="button" class="rounded-lg p-2 text-gray-400 opacity-60" aria-label="Retired {{ $unit['name'] }}" disabled>
+                                    @elseif ($unit['status'] === 'retired')
+                                        <button type="button" class="rounded-lg p-2 text-gray-400 opacity-60" aria-label="Retired {{ $unit['name'] }}" title="Retired" disabled>
                                             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 105.636 5.636a9 9 0 0012.728 12.728zM9 9l6 6m0-6l-6 6" />
                                             </svg>
                                         </button>
                                     @endif
 
-                                    <button type="button" wire:click="@if($unit['status'] === 'ready') openAssignModal({{ $unit['id'] }}) @elseif($unit['status'] === 'assigned') markRepair({{ $unit['id'] }}) @else openDeleteModal({{ $unit['id'] }}) @endif" class="rounded-lg p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600" aria-label="More actions for {{ $unit['name'] }}">
+                                    <button type="button" wire:click="openStatusModal({{ $unit['id'] }})" class="rounded-lg p-2 text-amber-600 transition-colors hover:bg-amber-50 hover:text-amber-700 disabled:cursor-not-allowed disabled:opacity-50" aria-label="Change status for {{ $unit['name'] }}" title="Change unit status" @disabled($unit['status'] === 'retired')>
                                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l6.837-5.63" />
                                         </svg>
                                     </button>
 
-                                    <button type="button" wire:click="openDeleteModal({{ $unit['id'] }})" class="rounded-lg p-2 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-500" aria-label="Delete {{ $unit['name'] }}">
+                                    <button type="button" wire:click="openDeleteModal({{ $unit['id'] }})" class="rounded-lg p-2 text-red-500 transition-colors hover:bg-red-50 hover:text-red-600" aria-label="Delete {{ $unit['name'] }}" title="Delete unit">
                                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9.5 3h5a1 1 0 011 1v3h-7V4a1 1 0 011-1z" />
                                         </svg>

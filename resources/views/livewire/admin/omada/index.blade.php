@@ -207,22 +207,22 @@
                             <td class="px-5 py-3 text-gray-500 dark:text-gray-400 max-w-xs truncate">{{ $partner['address'] ?: '—' }}</td>
                             <td class="px-5 py-3 text-end">
                                 <div class="flex items-center justify-end gap-1">
-                                    <a href="{{ route('omada-batch-codes.index', $partner['id']) }}" title="View Batch Codes"
-                                        class="rounded-lg p-2 text-gray-400 transition-colors hover:bg-blue-50 hover:text-blue-600"
+                                    <a href="{{ route('omada-batch-codes.index', $partner['id']) }}" title="View batch codes"
+                                        class="rounded-lg p-2 text-brand-600 transition-colors hover:bg-brand-50 hover:text-brand-700"
                                         aria-label="View batch codes for {{ $partner['name'] }}">
                                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                         </svg>
                                     </a>
-                                    <button type="button" title="Edit" wire:click="openEditModal({{ $partner['id'] }})"
-                                        class="rounded-lg p-2 text-gray-400 transition-colors hover:bg-brand-50 hover:text-brand-600"
+                                    <button type="button" title="Edit partner" wire:click="openEditModal({{ $partner['id'] }})"
+                                        class="rounded-lg p-2 text-amber-600 transition-colors hover:bg-amber-50 hover:text-amber-700"
                                         aria-label="Edit {{ $partner['name'] }}">
                                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                         </svg>
                                     </button>
-                                    <button type="button" title="Delete" wire:click="openDeleteModal({{ $partner['id'] }})"
-                                        class="rounded-lg p-2 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-500"
+                                    <button type="button" title="Delete partner" wire:click="openDeleteModal({{ $partner['id'] }})"
+                                        class="rounded-lg p-2 text-red-500 transition-colors hover:bg-red-50 hover:text-red-600"
                                         aria-label="Delete {{ $partner['name'] }}">
                                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9.5 3h5a1 1 0 011 1v3h-7V4a1 1 0 011-1z" />
