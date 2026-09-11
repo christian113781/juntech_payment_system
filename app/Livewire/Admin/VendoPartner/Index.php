@@ -51,7 +51,7 @@ class Index extends Component
 
     public ?string $collectionDate = null;
 
-    public string $collectionAmount = '0.00';
+    public string $collectionAmount = '';
 
     public string $collectionRemarks = '';
 
@@ -247,6 +247,16 @@ class Index extends Component
         $this->loadPartners();
     }
 
+    public function clearFilters(): void
+    {
+        $this->search = '';
+        $this->areaFilter = '';
+        $this->collectionFilter = 'all';
+        $this->sortBy = 'urgency';
+        $this->currentPage = 1;
+        $this->loadPartners();
+    }
+
     public function openCreateModal(): void
     {
         $this->resetForm();
@@ -290,7 +300,7 @@ class Index extends Component
 
         $this->collectingPartnerId = $partner->id;
         $this->collectionDate = now()->toDateString();
-        $this->collectionAmount = '0.00';
+        $this->collectionAmount = '';
         $this->collectionRemarks = '';
         $this->showCollectModal = true;
     }
@@ -300,7 +310,7 @@ class Index extends Component
         $this->showCollectModal = false;
         $this->collectingPartnerId = null;
         $this->collectionDate = null;
-        $this->collectionAmount = '0.00';
+        $this->collectionAmount = '';
         $this->collectionRemarks = '';
     }
 
@@ -327,9 +337,11 @@ class Index extends Component
         $shareAmount = round($totalAmount * ($shareRate / 100), 2);
         $ownerAmount = round($totalAmount - $shareAmount, 2);
 
+        $collectionDate = Carbon::parse($this->collectionDate)->toDateString();
+
         VendoCollection::create([
             'partner_id' => $partner->id,
-            'collection_date' => Carbon::parse($this->collectionDate)->toDateString(),
+            'collection_date' => $collectionDate,
             'total_amount' => $totalAmount,
             'share_amount' => $shareAmount,
             'owner_amount' => $ownerAmount,
@@ -337,7 +349,7 @@ class Index extends Component
         ]);
 
         $partner->update([
-            'last_collected_at' => Carbon::parse($this->collectionDate)->toDateString(),
+            'last_collected_at' => $collectionDate,
         ]);
 
         session()->flash('success', 'Collection recorded successfully.');

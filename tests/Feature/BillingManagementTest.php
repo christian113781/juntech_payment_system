@@ -47,6 +47,47 @@ class BillingManagementTest extends TestCase
         ]);
     }
 
+    public function test_editing_customer_cycle_updates_an_expired_latest_billing(): void
+    {
+        $area = Area::factory()->create();
+        $customer = Customer::create([
+            'name' => 'Expired Cycle Customer',
+            'area_id' => $area->id,
+            'monthly_price' => 1000,
+            'latest_billing_date' => '2026-08-01',
+            'billing_cycle_days' => 31,
+            'status' => 'active',
+        ]);
+
+        Billing::create([
+            'customer_id' => $customer->id,
+            'period_start' => '2026-08-01',
+            'period_end' => '2026-08-31',
+            'amount_due' => 1000,
+            'amount_paid' => 0,
+            'balance' => 1000,
+            'due_date' => '2026-09-01',
+            'status' => 'overdue',
+        ]);
+
+        Livewire::test(CustomerIndex::class)
+            ->call('openEditModal', $customer->id)
+            ->set('billingCycleDays', '20')
+            ->call('saveCustomer');
+
+        $this->assertDatabaseHas('customers', [
+            'id' => $customer->id,
+            'billing_cycle_days' => 20,
+        ]);
+
+        $this->assertDatabaseHas('billings', [
+            'customer_id' => $customer->id,
+            'period_start' => '2026-08-01 00:00:00',
+            'period_end' => '2026-08-20 00:00:00',
+            'due_date' => '2026-08-21 00:00:00',
+        ]);
+    }
+
     public function test_payment_creates_next_cycle_bill_and_keeps_latest_future_bill_on_time(): void
     {
         $area = Area::factory()->create([
@@ -97,18 +138,63 @@ class BillingManagementTest extends TestCase
 
         $this->assertDatabaseHas('billings', [
             'customer_id' => $customer->id,
-            'period_start' => '2026-10-02 00:00:00',
-            'due_date' => '2026-11-01 00:00:00',
+            'period_start' => '2026-10-01 00:00:00',
+            'period_end' => '2026-10-31 00:00:00',
+            'due_date' => '2026-10-31 00:00:00',
             'amount_paid' => 1000,
             'status' => 'paid',
         ]);
 
         $this->assertDatabaseHas('billings', [
             'customer_id' => $customer->id,
-            'period_start' => '2026-11-02 00:00:00',
+            'period_start' => '2026-11-01 00:00:00',
+            'period_end' => '2026-11-30 00:00:00',
             'due_date' => '2026-12-01 00:00:00',
             'amount_paid' => 0,
             'status' => 'unpaid',
+        ]);
+    }
+
+    public function test_late_payment_keeps_next_billing_on_the_existing_cycle(): void
+    {
+        $area = Area::factory()->create();
+        $customer = Customer::create([
+            'name' => 'Late Payment Customer',
+            'area_id' => $area->id,
+            'monthly_price' => 1000,
+            'latest_billing_date' => '2026-07-28',
+            'billing_cycle_days' => 31,
+            'status' => 'active',
+        ]);
+
+        $billing = Billing::create([
+            'customer_id' => $customer->id,
+            'period_start' => '2026-07-28',
+            'period_end' => '2026-08-27',
+            'amount_due' => 1000,
+            'amount_paid' => 0,
+            'balance' => 1000,
+            'due_date' => '2026-08-27',
+            'status' => 'overdue',
+        ]);
+
+        Livewire::test(BillingIndex::class)
+            ->set('payForm', [
+                'billing_id' => $billing->id,
+                'months' => 1,
+                'amount' => '1000',
+                'date' => '2026-09-11',
+                'method' => 'Cash',
+                'reference' => '',
+                'remarks' => '',
+            ])
+            ->call('savePayment');
+
+        $this->assertDatabaseHas('billings', [
+            'customer_id' => $customer->id,
+            'period_start' => '2026-08-27 00:00:00',
+            'period_end' => '2026-09-26 00:00:00',
+            'due_date' => '2026-09-26 00:00:00',
         ]);
     }
 

@@ -201,13 +201,13 @@ class Index extends Component
                 return;
             }
 
-            $paymentDate = Carbon::parse($this->payForm['date']);
-            $currentDueDate = $billing->due_date ? Carbon::parse($billing->due_date) : $paymentDate;
-            $nextBillingAnchor = $paymentDate->lte($currentDueDate) ? $currentDueDate : $paymentDate;
+            $nextBillingAnchor = $billing->period_end
+                ? Carbon::parse($billing->period_end)
+                : Carbon::parse($this->payForm['date']);
 
             for ($monthOffset = 1; $monthOffset <= $selectedMonths; $monthOffset++) {
-                $nextPeriodStart = $nextBillingAnchor->copy()->addMonthsNoOverflow($monthOffset - 1)->addDay();
-                $nextPeriodEnd = $nextBillingAnchor->copy()->addMonthsNoOverflow($monthOffset);
+                $nextPeriodStart = $nextBillingAnchor->copy()->addMonthsNoOverflow($monthOffset - 1);
+                $nextPeriodEnd = $nextBillingAnchor->copy()->addMonthsNoOverflow($monthOffset)->subDay();
                 $nextDueDate = $nextPeriodEnd->copy();
 
                 $nextBilling = Billing::create([

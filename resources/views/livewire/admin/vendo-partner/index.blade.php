@@ -17,10 +17,10 @@
             </button>
 
             <button type="button" wire:click="openCreateModal()"
-                class="flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-700 min-h-[44px]">
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                </svg>
+                    class="flex min-h-[44px] items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-700">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                    </svg>
                 Add Partner
             </button>
         </div>
@@ -101,7 +101,7 @@
                         $printCollectionStatus = $printDaysLeft === null
                             ? 'No collection recorded'
                             : ($printDaysLeft <= 0
-                                ? ($printDaysLeft === 0 ? 'Due today' : abs($printDaysLeft) . ' day' . (abs($printDaysLeft) === 1 ? '' : 's') . ' overdue')
+                                ? ($printDaysLeft === 0 ? 'Due today' : abs($printDaysLeft) . 'd overdue')
                                 : $printDaysLeft . ' day' . ($printDaysLeft === 1 ? '' : 's') . ' left');
                     @endphp
                     <tr class="border-b border-gray-300">
@@ -278,10 +278,7 @@
                     <div>
                         <label for="collection-date" class="mb-1.5 block text-xs font-semibold text-gray-600">Collection Date <span class="text-red-500">*</span></label>
                         <div class="relative">
-                            <input id="collection-date" type="date" wire:model="collectionDate" max="{{ now()->toDateString() }}" class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 pr-10 text-sm text-gray-700 outline-none transition focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-100 @error('collectionDate') border-red-300 ring-red-100 @enderror">
-                            <svg class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                            </svg>
+                                <input id="collection-date" type="date" wire:model="collectionDate" max="{{ now()->toDateString() }}" class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-100 @error('collectionDate') border-red-300 ring-red-100 @enderror">
                         </div>
                         @error('collectionDate')
                             <p class="mt-1 text-xs text-red-500" role="alert">{{ $message }}</p>
@@ -290,7 +287,7 @@
 
                     <div>
                         <label for="collection-amount" class="mb-1.5 block text-xs font-semibold text-gray-600">Total Amount (₱) <span class="text-red-500">*</span></label>
-                        <input id="collection-amount" type="number" min="0.01" step="0.01" wire:model.live="collectionAmount" class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-700 placeholder:text-gray-400 outline-none transition focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-100 @error('collectionAmount') border-red-300 ring-red-100 @enderror" placeholder="e.g. 1500">
+                        <input id="collection-amount" type="number" min="0.01" step="0.01" wire:model.live="collectionAmount" class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-700 placeholder:text-gray-400 outline-none transition focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-100 @error('collectionAmount') border-red-300 ring-red-100 @enderror" placeholder="0.00">
                         @error('collectionAmount')
                             <p class="mt-1 text-xs text-red-500" role="alert">{{ $message }}</p>
                         @enderror
@@ -395,6 +392,13 @@
                 <option value="name">Sort: Name (A–Z)</option>
                 <option value="area">Sort: Area</option>
             </select>
+
+            <button type="button" wire:click="clearFilters" class="inline-flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-600 transition-colors hover:border-gray-300 hover:bg-gray-50 hover:text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white" aria-label="Clear filters" title="Clear filters">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 6l12 12M6 18L18 6" />
+                </svg>
+                Clear filters
+            </button>
         </div>
 
         <div class="tbl-wrap" tabindex="0" role="region" aria-label="Vendo partner table">
@@ -434,7 +438,7 @@
                                 default => 'bg-gray-200 text-gray-600',
                             };
                             $collectionStatusColor = $isOverdue ? 'bg-red-100 text-red-700' : ($isDueToday ? 'bg-orange-100 text-orange-700' : ($isDueSoon ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'));
-                            $collectionStatusLabel = $daysLeft === null ? 'No collection recorded' : ($isOverdue ? abs($daysLeft) . ' ' . (abs($daysLeft) === 1 ? 'day' : 'days') . ' overdue' : ($isDueToday ? 'Due today' : ($daysLeft === 1 ? '1 day left' : $daysLeft . ' days left')) );
+                            $collectionStatusLabel = $daysLeft === null ? 'No collection recorded' : ($isOverdue ? abs($daysLeft) . 'd overdue' : ($isDueToday ? 'Due today' : ($daysLeft === 1 ? '1 day left' : $daysLeft . ' days left')) );
                             $unitStatus = $partner['unit_name'] ? 'Assigned' : 'Unassigned';
                             $unitStatusColor = $partner['unit_name'] ? 'bg-brand-50 text-brand-700' : 'bg-gray-100 text-gray-600';
                         @endphp
@@ -474,34 +478,34 @@
                             <td class="px-5 py-3 text-end">
                                 <div class="flex items-center justify-end gap-1">
                                     <a href="{{ route('vendo-collections.index', ['partner' => $partner['id']]) }}"
-                                        class="inline-flex rounded-lg p-2 text-gray-400 transition-colors hover:bg-brand-50 hover:text-brand-600"
-                                        aria-label="View collections for {{ $partner['name'] }}">
+                                        class="inline-flex rounded-lg p-2 text-brand-600 transition-colors hover:bg-brand-50 hover:text-brand-700"
+                                        aria-label="View collections for {{ $partner['name'] }}"
+                                        title="View collections">
                                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
                                     </a>
-                                    <button type="button" wire:click="openEditModal({{ $partner['id'] }})"
-                                        class="rounded-lg p-2 text-gray-400 transition-colors hover:bg-brand-50 hover:text-brand-600"
-                                        aria-label="Edit {{ $partner['name'] }}">
+                                   
+
+                                    <button type="button" wire:click="openCollectModal({{ $partner['id'] }})"
+                                        class="rounded-lg p-2 text-emerald-600 transition-colors hover:bg-emerald-50 hover:text-emerald-700"
+                                        aria-label="Record collection for {{ $partner['name'] }}"
+                                        title="Record collection">
+                                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                    </button>
+
+                                     <button type="button" wire:click="openEditModal({{ $partner['id'] }})"
+                                        class="rounded-lg p-2 text-amber-600 transition-colors hover:bg-amber-50 hover:text-amber-700"
+                                        aria-label="Edit {{ $partner['name'] }}"
+                                        title="Edit partner">
                                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                                     </button>
-                                    <div class="relative" x-data="{ open: false }" @keydown.escape="open = false" @click.outside="open = false">
-                                        <button type="button" @click.stop="open = !open"
-                                            class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
-                                            aria-haspopup="true" :aria-expanded="open.toString()"
-                                            :aria-label="'More actions for {{ $partner['name'] }}'">
-                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01" /></svg>
-                                        </button>
-                                        <div x-show="open" x-transition @click.outside="open = false" class="absolute right-0 top-full z-30 mt-2 w-48 overflow-hidden rounded-xl border border-gray-200 bg-white p-1 text-left shadow-lg ring-1 ring-black/5" style="display:none">
-                                            <button type="button" wire:click="openCollectModal({{ $partner['id'] }})" @click="open = false" class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-50">
-                                                <svg class="h-4 w-4 flex-shrink-0 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                                                Record Collection
-                                            </button>
-                                            <div class="my-1 border-t border-gray-100"></div>
-                                            <button type="button" wire:click="openDeleteModal({{ $partner['id'] }})" @click="open = false" class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-red-500 transition-colors hover:bg-red-50">
-                                                <svg class="h-4 w-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9.5 3h5a1 1 0 011 1v3h-7V4a1 1 0 011-1z" /></svg>
-                                                Delete Partner
-                                            </button>
-                                        </div>
-                                    </div>
+
+                                    <button type="button" wire:click="openDeleteModal({{ $partner['id'] }})"
+                                        class="rounded-lg p-2 text-red-500 transition-colors hover:bg-red-50 hover:text-red-600"
+                                        aria-label="Delete {{ $partner['name'] }}"
+                                        title="Delete partner">
+                                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9.5 3h5a1 1 0 011 1v3h-7V4a1 1 0 011-1z" /></svg>
+                                    </button>
+                                   
                                 </div>
                             </td>
                         </tr>

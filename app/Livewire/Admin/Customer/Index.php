@@ -273,7 +273,6 @@ class Index extends Component
     {
         $billings = $customer->billings()
             ->with('paymentAllocations')
-            ->whereDate('period_end', '>=', today())
             ->orderByDesc('period_start')
             ->orderByDesc('id')
             ->limit(1)
