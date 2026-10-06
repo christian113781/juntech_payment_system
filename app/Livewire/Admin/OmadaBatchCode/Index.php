@@ -259,14 +259,13 @@ class Index extends Component
 
     private function generateBatchCode(): string
     {
-        $nameLetters = preg_replace('/[^A-Za-z0-9]/', '', $this->partner->name) ?: 'XX';
-        $namePrefix = strtoupper(str_pad(substr($nameLetters, 0, 2), 2, 'X'));
+        $namePrefix = strtoupper(preg_replace('/\s+/', '', trim($this->partner->name)) ?: 'XX');
         $generatedAt = now();
-        $batchCode = $namePrefix.'-'.$generatedAt->format('Ymd-His');
+        $batchCode = $namePrefix.'-'.$generatedAt->format('ymd-Hi');
 
         while (OmadaVoucherBatch::where('batch_code', $batchCode)->exists()) {
-            $generatedAt->addSecond();
-            $batchCode = $namePrefix.'-'.$generatedAt->format('Ymd-His');
+            $generatedAt->addMinute();
+            $batchCode = $namePrefix.'-'.$generatedAt->format('ymd-Hi');
         }
 
         return $batchCode;

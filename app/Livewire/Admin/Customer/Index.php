@@ -51,8 +51,6 @@ class Index extends Component
 
     public string $billingStartDate = '';
 
-    public string $billingCycleDays = '30';
-
     public string $status = 'active';
 
     public string $remarks = '';
@@ -140,6 +138,17 @@ class Index extends Component
         $this->loadCustomers();
     }
 
+    public function filterByStatus(string $status): void
+    {
+        if (! in_array($status, ['active', 'disconnected'], true)) {
+            return;
+        }
+
+        $this->statusFilter = $this->statusFilter === $status ? '' : $status;
+        $this->currentPage = 1;
+        $this->loadCustomers();
+    }
+
     public function updatedAreaFilter(): void
     {
         $this->currentPage = 1;
@@ -174,7 +183,6 @@ class Index extends Component
         $this->billingStartDate = $latestBilling?->period_start?->format('Y-m-d')
             ?? $customer->latest_billing_date?->format('Y-m-d')
             ?? today()->toDateString();
-        $this->billingCycleDays = (string) ($customer->billing_cycle_days ?? 32);
         $this->status = $customer->status ?? 'active';
         $this->remarks = $customer->remarks ?? '';
         $this->showModal = true;
@@ -207,7 +215,6 @@ class Index extends Component
             'address' => ['nullable', 'string', 'max:255'],
             'monthlyPrice' => ['required', 'numeric', 'min:0'],
             'billingStartDate' => ['required', 'date'],
-            'billingCycleDays' => ['required', 'integer', 'min:1'],
             'status' => ['required', 'in:active,disconnected'],
             'remarks' => ['nullable', 'string'],
         ]);
@@ -219,7 +226,7 @@ class Index extends Component
             'address' => trim($this->address) !== '' ? trim($this->address) : null,
             'monthly_price' => (float) $this->monthlyPrice,
             'latest_billing_date' => $this->billingStartDate,
-            'billing_cycle_days' => (int) $this->billingCycleDays,
+            'billing_cycle_days' => 31,
             'status' => $this->status,
             'remarks' => trim($this->remarks) !== '' ? trim($this->remarks) : null,
         ];
@@ -231,7 +238,6 @@ class Index extends Component
                 $customer,
                 (float) $payload['monthly_price'],
                 Carbon::parse($payload['latest_billing_date']),
-                (int) $payload['billing_cycle_days'],
             );
             session()->flash('success', 'Customer updated successfully.');
             $this->dispatch('toast', message: 'Customer updated successfully.');
@@ -240,8 +246,7 @@ class Index extends Component
 
             if ($customer->status === 'active') {
                 $start = Carbon::parse($customer->latest_billing_date);
-                $periodEnd = $start->copy()->addDays((int) $customer->billing_cycle_days - 1);
-                $dueDate = $start->copy()->addDays((int) $customer->billing_cycle_days);
+                $periodEnd = $start->copy()->addMonthNoOverflow();
 
                 Billing::create([
                     'customer_id' => $customer->id,
@@ -250,7 +255,7 @@ class Index extends Component
                     'amount_due' => $customer->monthly_price,
                     'amount_paid' => 0,
                     'balance' => $customer->monthly_price,
-                    'due_date' => $dueDate->toDateString(),
+                    'due_date' => $periodEnd->toDateString(),
                     'status' => 'unpaid',
                     'remarks' => 'Auto-generated billing for new customer',
                 ]);
@@ -268,7 +273,6 @@ class Index extends Component
         Customer $customer,
         float $monthlyPrice,
         Carbon $billingStartDate,
-        int $billingCycleDays,
     ): void
     {
         $billings = $customer->billings()
@@ -280,12 +284,11 @@ class Index extends Component
 
         foreach ($billings as $index => $billing) {
             if ($index === 0) {
-                $periodEnd = $billingStartDate->copy()->addDays($billingCycleDays - 1);
-                $dueDate = $billingStartDate->copy()->addDays($billingCycleDays);
+                $periodEnd = $billingStartDate->copy()->addMonthNoOverflow();
 
                 $billing->period_start = $billingStartDate->toDateString();
                 $billing->period_end = $periodEnd->toDateString();
-                $billing->due_date = $dueDate->toDateString();
+                $billing->due_date = $periodEnd->toDateString();
             }
 
             $amountPaid = (float) $billing->paymentAllocations->sum('amount');
@@ -375,7 +378,6 @@ class Index extends Component
         $this->address = '';
         $this->monthlyPrice = '';
         $this->billingStartDate = today()->toDateString();
-        $this->billingCycleDays = '30';
         $this->status = 'active';
         $this->remarks = '';
     }
@@ -400,6 +402,7 @@ class Index extends Component
             'activeCount' => $activeCount,
             'disconnectedCount' => $disconnectedCount,
             'activeRevenue' => $activeRevenue,
+            'printCustomers' => Customer::query()->with('area')->orderBy('name')->get(),
             'areaOptions' => $this->areaOptions ?: Area::query()->orderBy('name')->get(),
             'deleteCustomer' => $this->deletingCustomerId ? Customer::with('area')->find($this->deletingCustomerId) : null,
         ]);

@@ -29,7 +29,7 @@ class Index extends Component
 
     public string $sortBy = 'urgency';
 
-    public int $perPage = 40;
+    public int $perPage = 50;
 
     public int $currentPage = 1;
 
@@ -69,7 +69,7 @@ class Index extends Component
 
     public string $partnerShareRate = '30.00';
 
-    public int $collectionIntervalDays = 32;
+    public int $collectionIntervalDays = 30;
 
     public ?string $lastCollectedAt = null;
 

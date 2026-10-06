@@ -18,7 +18,7 @@ class Index extends Component
 
     public string $areaFilter = '';
 
-    public int $perPage = 10;
+    public int $perPage = 25;
 
     public int $currentPage = 1;
 

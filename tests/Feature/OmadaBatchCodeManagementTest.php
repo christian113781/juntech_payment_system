@@ -33,7 +33,7 @@ class OmadaBatchCodeManagementTest extends TestCase
     public function test_omada_batch_code_page_can_create_a_batch(): void
     {
         $area = Area::factory()->create(['name' => 'Davao']);
-        $partner = OmadaPartner::factory()->create(['area_id' => $area->id, 'name' => 'NetLink']);
+        $partner = OmadaPartner::factory()->create(['area_id' => $area->id, 'name' => 'GULAYAN#84']);
 
         Livewire::test('admin.omada-batch-code.index', ['partner' => $partner])
             ->set('type', 'SALE')
@@ -54,7 +54,7 @@ class OmadaBatchCodeManagementTest extends TestCase
 
         $batch = OmadaVoucherBatch::where('partner_id', $partner->id)->latest('id')->firstOrFail();
         $this->assertMatchesRegularExpression(
-            '/^NE-'.now()->format('Ymd').'-[0-9]{6}$/',
+            '/^GULAYAN#84-'.now()->format('ymd').'-[0-9]{4}$/',
             $batch->batch_code
         );
     }

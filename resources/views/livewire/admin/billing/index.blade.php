@@ -1,4 +1,60 @@
 <div class="space-y-6">
+    @if ($showDeleteModal)
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4" wire:click.self="closeDeleteModal()">
+            <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-card" role="alertdialog" aria-modal="true" aria-labelledby="delete-billing-title">
+                <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-red-50 text-red-500" aria-hidden="true">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9.5 4h5a1 1 0 011 1v2h-7V5a1 1 0 011-1z" />
+                    </svg>
+                </div>
+                <h2 id="delete-billing-title" class="text-base font-bold text-gray-900">Delete this billing record?</h2>
+                <p class="mt-2 text-sm text-gray-500">
+                    This action permanently removes the billing record.
+                    @if ($deletingBillingHasPayments)
+                        Its payment allocations will be detached, but the payment records will remain in customer payment history.
+                    @endif
+                </p>
+                <div class="mt-6 flex justify-end gap-3">
+                    <button type="button" wire:click="closeDeleteModal()" class="min-h-[44px] rounded-xl border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-600 transition-colors hover:bg-gray-50">Cancel</button>
+                    <button type="button" wire:click="confirmDelete()" wire:loading.attr="disabled" wire:target="confirmDelete" class="min-h-[44px] rounded-xl bg-red-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-600 disabled:opacity-70">
+                        <span wire:loading.remove wire:target="confirmDelete">Delete Billing</span>
+                        <span wire:loading wire:target="confirmDelete">Deleting...</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    @if ($showPeriodModal)
+        @php $periodPreviewEnd = \Illuminate\Support\Carbon::parse($periodStart)->addMonthNoOverflow(); @endphp
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4" wire:click.self="closeBillingPeriodModal()">
+            <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-card" role="dialog" aria-modal="true" aria-labelledby="billing-period-title">
+                <div class="mb-5">
+                    <h2 id="billing-period-title" class="text-lg font-bold text-gray-900">Edit Billing Period</h2>
+                    <p class="mt-1 text-sm text-gray-500">Choose a new start day within the current month. The end date and due date update automatically.</p>
+                </div>
+                <form wire:submit.prevent="saveBillingPeriod" class="space-y-4">
+                    <div>
+                        <label for="billing-period-start" class="mb-1.5 block text-xs font-semibold text-gray-600">Period Start</label>
+                        <input id="billing-period-start" type="date" wire:model="periodStart" min="{{ $periodStartMin }}" max="{{ $periodStartMax }}" class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-700 outline-none transition-colors focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-100">
+                    </div>
+                    <div class="rounded-xl bg-gray-50 px-4 py-3 text-sm">
+                        <div class="flex justify-between gap-4"><span class="text-gray-500">New Period End</span><span class="font-semibold text-gray-800">{{ $periodPreviewEnd->format('M d, Y') }}</span></div>
+                        <p class="mt-2 text-xs text-gray-500">This date will also become the billing due date.</p>
+                    </div>
+                    @if ($periodError)
+                        <p class="text-sm text-red-600" role="alert">{{ $periodError }}</p>
+                    @endif
+                    @error('periodStart') <p class="text-sm text-red-600" role="alert">{{ $message }}</p> @enderror
+                    <div class="flex justify-end gap-3 border-t border-gray-100 pt-4">
+                        <button type="button" wire:click="closeBillingPeriodModal()" class="rounded-xl px-5 py-2.5 text-sm font-semibold text-gray-500 transition-colors hover:bg-gray-100">Cancel</button>
+                        <button type="submit" wire:loading.attr="disabled" wire:target="saveBillingPeriod" class="rounded-xl bg-brand-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-700 disabled:opacity-70">Save Period</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
+
     @if ($showModal)
         <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" wire:click.self="closeModal()">
             <div class="w-full max-w-2xl rounded-[1.25rem] bg-white shadow-card">
@@ -207,10 +263,10 @@
 
                 <select wire:model.live="statusFilter" class="min-h-[2.75rem] rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700 outline-none transition-colors focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-100">
                     <option value="">All</option>
-                    <option value="Due">Due</option>
                     <option value="Partial">Partial</option>
                     <option value="Paid">Paid</option>
                     <option value="Overdue">Overdue</option>
+                    <option value="On Time">On Time</option>
                 </select>
 
                 <div class="relative flex-1 max-w-sm">
@@ -280,12 +336,18 @@
                             <td class="px-5 py-3 text-end">
                                 <div class="flex items-center justify-end gap-1">
                                     @if ($billing['status'] !== 'paid')
+                                        <button type="button" wire:click="openEditBillingPeriod({{ $billing['id'] }})" class="rounded-lg p-2 text-blue-600 transition-colors hover:bg-blue-50 hover:text-blue-700" aria-label="Edit billing period for {{ $billing['name'] }}" title="Edit billing period">
+                                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                                        </button>
                                         <button type="button" wire:click="openRecordModal({{ $billing['id'] }})" class="rounded-lg p-2 text-emerald-600 transition-colors hover:bg-emerald-50 hover:text-emerald-700" aria-label="Record payment for {{ $billing['name'] }}" title="Record payment">
                                             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-9c-1.11 0-2.08.402-2.599 1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                                         </button>
                                     @endif
                                     <button type="button" wire:click="openEditPayment({{ $billing['id'] }}, {{ $lastPayment['id'] ?? 0 }})" @disabled(!$lastPayment) class="rounded-lg p-2 text-amber-600 transition-colors hover:bg-amber-50 hover:text-amber-700 disabled:cursor-not-allowed disabled:opacity-30" aria-label="Edit payment for {{ $billing['name'] }}" title="Edit payment">
                                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                                    </button>
+                                    <button type="button" wire:click="openDeleteModal({{ $billing['id'] }})" class="rounded-lg p-2 text-red-500 transition-colors hover:bg-red-50 hover:text-red-600" aria-label="Delete billing record for {{ $billing['name'] }}" title="Delete billing record">
+                                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9.5 4h5a1 1 0 011 1v2h-7V5a1 1 0 011-1z" /></svg>
                                     </button>
                                 </div>
                             </td>

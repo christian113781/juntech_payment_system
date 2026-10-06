@@ -207,11 +207,11 @@
                         <div class="flex-1 min-w-0 px-3.5 py-2.5 flex flex-col justify-between relative z-10">
                             <div>
                                 <p class="text-base font-extrabold tracking-tight leading-none truncate" :style="'color:' + designColor" x-text="brand || 'JUN WIFI'"></p>
-                                <p class="text-[9px] font-semibold text-gray-400 tracking-widest uppercase mt-1" x-text="tagline || 'WI-FI VOUCHER'"></p>
+                                <p class="text-[9px] font-semibold text-black tracking-widest uppercase mt-1" x-text="tagline || 'WI-FI VOUCHER'"></p>
                             </div>
                             <div>
                                 <p class="text-[9px] font-semibold text-gray-400 tracking-wide uppercase" x-text="codeLabel || 'VOUCHER CODE'"></p>
-                                <p class=" font-bold text-gray-900 leading-tight truncate" style="font-size:1.2rem" x-text="sampleCode"></p>
+                                <p class=" font-bold text-gray-900 leading-tight truncate" style="font-size:1.5rem" x-text="sampleCode"></p>
                             </div>
                             <span class="inline-flex w-fit max-w-full items-center px-2.5 py-1 rounded-full text-white text-[10px] font-bold tracking-wide whitespace-nowrap" :style="'background:' + designColor">
                                 <span x-text="('VALID ' + (validity || '24 HOURS')).toUpperCase()"></span>
@@ -612,7 +612,7 @@
                     doc.text(brand, cX, y + 4.8);
                     doc.setFont('helvetica', 'normal');
                     doc.setFontSize(4.5);
-                    doc.setTextColor(120, 120, 120);
+                    doc.setTextColor(0, 0, 0);
                     doc.text(tagline, cX, y + 7.3);
                     doc.setDrawColor(220, 220, 220);
                     doc.setLineWidth(0.14);
@@ -622,7 +622,7 @@
                     doc.setTextColor(0, 0, 0);
                     doc.text(label, cX, y + 12.2);
                     doc.setFont('courier', 'bold');
-                    doc.setFontSize(14.5);
+                    doc.setFontSize(18.5); // pdf code font size
                     doc.setTextColor(0, 0, 0);
                     doc.text(code, cX, y + 17.8);
 

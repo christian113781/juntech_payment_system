@@ -7,6 +7,7 @@ use App\Models\Customer;
 use App\Models\Payment;
 use App\Models\PaymentAllocation;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -33,7 +34,25 @@ class Index extends Component
 
     public ?int $editingPaymentId = null;
 
+    public bool $showPeriodModal = false;
+
+    public ?int $editingPeriodBillingId = null;
+
+    public string $periodStart = '';
+
+    public string $periodStartMin = '';
+
+    public string $periodStartMax = '';
+
+    public ?string $periodError = null;
+
     public bool $showModal = false;
+
+    public bool $showDeleteModal = false;
+
+    public ?int $deletingBillingId = null;
+
+    public bool $deletingBillingHasPayments = false;
 
     public array $payForm = [
         'billing_id' => null,
@@ -95,6 +114,80 @@ class Index extends Component
             'reference' => $allocation->payment->reference_number ?? '',
             'remarks' => $allocation->payment->remarks ?? '',
         ];
+    }
+
+    public function openEditBillingPeriod(int $billingId): void
+    {
+        $billing = Billing::find($billingId);
+
+        if (! $billing) {
+            return;
+        }
+
+        $monthStart = $billing->period_start->copy()->startOfMonth();
+
+        $this->editingPeriodBillingId = $billing->id;
+        $this->periodStart = $billing->period_start->toDateString();
+        $this->periodStartMin = $monthStart->toDateString();
+        $this->periodStartMax = $monthStart->copy()->endOfMonth()->toDateString();
+        $this->periodError = null;
+        $this->showPeriodModal = true;
+    }
+
+    public function saveBillingPeriod(): void
+    {
+        $this->periodError = null;
+        $this->validate([
+            'periodStart' => ['required', 'date_format:Y-m-d'],
+        ]);
+
+        $saved = DB::transaction(function (): bool {
+            $billing = Billing::query()->lockForUpdate()->find($this->editingPeriodBillingId);
+
+            if (! $billing) {
+                $this->periodError = 'Billing record could not be found.';
+
+                return false;
+            }
+
+            $newPeriodStart = Carbon::parse($this->periodStart);
+
+            if (! $newPeriodStart->isSameMonth($billing->period_start)) {
+                $this->periodError = 'The billing start date must stay within '. $billing->period_start->format('F Y').'.';
+
+                return false;
+            }
+
+            $periodEnd = $newPeriodStart->copy()->addMonthNoOverflow();
+            $billing->period_start = $newPeriodStart->toDateString();
+            $billing->period_end = $periodEnd->toDateString();
+            $billing->due_date = $periodEnd->toDateString();
+            $billing->status = $this->resolveBillingStatus(
+                (float) $billing->amount_due,
+                (float) $billing->amount_paid,
+                $periodEnd,
+            );
+            $billing->save();
+
+            return true;
+        });
+
+        if (! $saved) {
+            return;
+        }
+
+        $this->closeBillingPeriodModal();
+        $this->dispatch('toast', message: 'Billing period updated successfully.');
+    }
+
+    public function closeBillingPeriodModal(): void
+    {
+        $this->showPeriodModal = false;
+        $this->editingPeriodBillingId = null;
+        $this->periodStart = '';
+        $this->periodStartMin = '';
+        $this->periodStartMax = '';
+        $this->periodError = null;
     }
 
     public function savePayment(): void
@@ -201,13 +294,11 @@ class Index extends Component
                 return;
             }
 
-            $nextBillingAnchor = $billing->period_end
-                ? Carbon::parse($billing->period_end)
-                : Carbon::parse($this->payForm['date']);
+            $nextBillingAnchor = Carbon::parse($this->payForm['date']);
 
             for ($monthOffset = 1; $monthOffset <= $selectedMonths; $monthOffset++) {
                 $nextPeriodStart = $nextBillingAnchor->copy()->addMonthsNoOverflow($monthOffset - 1);
-                $nextPeriodEnd = $nextBillingAnchor->copy()->addMonthsNoOverflow($monthOffset)->subDay();
+                $nextPeriodEnd = $nextPeriodStart->copy()->addMonthNoOverflow();
                 $nextDueDate = $nextPeriodEnd->copy();
 
                 $nextBilling = Billing::create([
@@ -264,6 +355,58 @@ class Index extends Component
     {
         $this->showModal = false;
         $this->resetPayForm();
+    }
+
+    public function openDeleteModal(int $billingId): void
+    {
+        $billing = Billing::find($billingId);
+
+        if (! $billing) {
+            return;
+        }
+
+        $this->deletingBillingId = $billing->id;
+        $this->deletingBillingHasPayments = $billing->paymentAllocations()->exists();
+        $this->showDeleteModal = true;
+    }
+
+    public function closeDeleteModal(): void
+    {
+        $this->showDeleteModal = false;
+        $this->deletingBillingId = null;
+        $this->deletingBillingHasPayments = false;
+    }
+
+    public function confirmDelete(): void
+    {
+        if (! $this->deletingBillingId) {
+            return;
+        }
+
+        $deleted = DB::transaction(function (): bool {
+            $billing = Billing::query()->lockForUpdate()->find($this->deletingBillingId);
+
+            if (! $billing) {
+                return false;
+            }
+
+            // Keep payment records for audit/history, but detach their allocations from the deleted billing.
+            $billing->paymentAllocations()->delete();
+            $billing->delete();
+
+            return true;
+        });
+
+        $this->closeDeleteModal();
+
+        if (! $deleted) {
+            $this->dispatch('toast', message: 'Billing record could not be found.');
+
+            return;
+        }
+
+        session()->flash('success', 'Billing record deleted successfully.');
+        $this->dispatch('toast', message: 'Billing record deleted successfully.');
     }
 
     public function clearFilters(): void
@@ -346,6 +489,7 @@ class Index extends Component
                     'balance' => round(max(0, (float) $billing->amount_due - $amountPaid), 2),
                     'status' => $status,
                     'status_label' => $this->resolveBillingLabel($status, $billing->due_date),
+                    'has_payments' => $billing->paymentAllocations->isNotEmpty(),
                     'payments' => $billing->paymentAllocations->map(fn ($allocation) => [
                         'id' => $allocation->payment?->id,
                         'amount' => (float) $allocation->amount,
@@ -368,8 +512,13 @@ class Index extends Component
             $status = strtolower($billing['status']);
 
             $matchesQuery = $search === '' || str_contains($customerName, $search) || str_contains($area, $search) || str_contains($contact, $search) || str_contains($status, $search);
-            $matchesStatus = $this->statusFilter === '' || $this->normalizeStatus($billing['status']) === $this->normalizeStatus($this->statusFilter);
+            $normalizedStatus = $this->normalizeStatus($billing['status']);
+            $normalizedFilter = $this->normalizeStatus($this->statusFilter);
             $dueDate = Carbon::parse($billing['due_date'] ?? now()->toDateString());
+            $matchesStatus = $this->statusFilter === ''
+                || ($normalizedFilter === 'overdue' && ($normalizedStatus === 'overdue' || ($normalizedStatus === 'unpaid' && $dueDate->lte(Carbon::today()))))
+                || ($normalizedFilter === 'on time' && $normalizedStatus === 'unpaid' && $dueDate->gt(Carbon::today()))
+                || $normalizedStatus === $normalizedFilter;
             $matchesMonth = $this->monthFilter === 0 || (int) $dueDate->month === $this->monthFilter;
             $matchesYear = $this->yearFilter === 0 || (int) $dueDate->year === $this->yearFilter;
 

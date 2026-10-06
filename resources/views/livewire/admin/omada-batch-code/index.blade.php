@@ -356,7 +356,42 @@
                 <tbody class="divide-y divide-gray-50 dark:divide-gray-700">
                     @forelse ($batches as $batch)
                         <tr class="transition-colors hover:bg-gray-50/60 dark:hover:bg-gray-700/40">
-                            <td class="px-5 py-3 font-medium text-gray-800 dark:text-gray-100 whitespace-nowrap">{{ $batch->batch_code }}</td>
+                            <td class="px-5 py-3 font-medium text-gray-800 dark:text-gray-100 whitespace-nowrap">
+                                <div class="inline-flex items-center gap-1.5" x-data="{ copied: false, async copyCode(code) {
+                                    try {
+                                        if (navigator.clipboard && window.isSecureContext) {
+                                            await navigator.clipboard.writeText(code)
+                                        } else {
+                                            const input = document.createElement('textarea')
+                                            input.value = code
+                                            input.setAttribute('readonly', '')
+                                            input.style.position = 'fixed'
+                                            input.style.opacity = '0'
+                                            document.body.appendChild(input)
+                                            input.select()
+                                            document.execCommand('copy')
+                                            input.remove()
+                                        }
+                                        this.copied = true
+                                        setTimeout(() => this.copied = false, 1500)
+                                    } catch (error) {
+                                        this.copied = false
+                                    }
+                                } }">
+                                    <span>{{ $batch->batch_code }}</span>
+                                    <button type="button" title="Copy batch code"
+                                        class="rounded-md p-1 text-gray-400 transition-colors hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-brand-900/20"
+                                        aria-label="Copy {{ $batch->batch_code }}"
+                                        @click="copyCode(@js($batch->batch_code))">
+                                        <svg x-show="!copied" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 8V6a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2h-2M6 8h8a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2v-8a2 2 0 012-2z" />
+                                        </svg>
+                                        <svg x-show="copied" x-cloak class="h-4 w-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </td>
                             <td class="px-5 py-3">
                                 @php
                                     $typeStyles = [

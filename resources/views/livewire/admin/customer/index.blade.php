@@ -5,13 +5,22 @@
             <p class="mt-0.5 text-sm text-gray-500 dark:text-gray-400">Manage customer accounts and billing cycles.</p>
         </div>
 
-        <button type="button" wire:click="openCreateModal()"
-            class="flex min-h-[44px] items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-700">
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-            </svg>
-            Add Customer
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="window.print()"
+                class="flex min-h-[44px] items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 shadow-sm transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5h-2m-2-4H8v7h8v-7z" />
+                </svg>
+                Print PDF
+            </button>
+            <button type="button" wire:click="openCreateModal()"
+                class="flex min-h-[44px] items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-700">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                Add Customer
+            </button>
+        </div>
     </div>
 
     <section aria-label="Customer summary">
@@ -30,7 +39,7 @@
                 </div>
             </div>
 
-            <div class="rounded-2xl bg-white p-4 shadow-card dark:bg-gray-800">
+            <button type="button" wire:click="filterByStatus('active')" aria-pressed="{{ $statusFilter === 'active' ? 'true' : 'false' }}" aria-label="Filter customers by active status" class="w-full rounded-2xl bg-white p-4 text-start shadow-card transition hover:ring-2 hover:ring-emerald-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 dark:bg-gray-800 dark:hover:ring-emerald-800 {{ $statusFilter === 'active' ? 'ring-2 ring-emerald-400 dark:ring-emerald-600' : '' }}">
                 <div class="flex items-center gap-3">
                     <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-900/20" aria-hidden="true">
                         <svg class="h-5 w-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -42,9 +51,9 @@
                         <p class="text-lg font-bold text-gray-900 dark:text-white">{{ $activeCount }}</p>
                     </div>
                 </div>
-            </div>
+            </button>
 
-            <div class="rounded-2xl bg-white p-4 shadow-card dark:bg-gray-800">
+            <button type="button" wire:click="filterByStatus('disconnected')" aria-pressed="{{ $statusFilter === 'disconnected' ? 'true' : 'false' }}" aria-label="Filter customers by disconnected status" class="w-full rounded-2xl bg-white p-4 text-start shadow-card transition hover:ring-2 hover:ring-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-400 dark:bg-gray-800 dark:hover:ring-gray-600 {{ $statusFilter === 'disconnected' ? 'ring-2 ring-gray-400 dark:ring-gray-600' : '' }}">
                 <div class="flex items-center gap-3">
                     <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-700" aria-hidden="true">
                         <svg class="h-5 w-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -56,7 +65,7 @@
                         <p class="text-lg font-bold text-gray-900 dark:text-white">{{ $disconnectedCount }}</p>
                     </div>
                 </div>
-            </div>
+            </button>
 
             <div class="rounded-2xl bg-white p-4 shadow-card dark:bg-gray-800">
                 <div class="flex items-center gap-3">
@@ -72,6 +81,39 @@
                 </div>
             </div>
         </div>
+    </section>
+
+    <section class="print-area" aria-label="Printable customer directory">
+        <table class="w-full border-collapse text-xs">
+            <thead>
+                <tr class="border-b-2 border-gray-800 text-left">
+                    <th class="px-2 py-2">Customer</th>
+                    <th class="px-2 py-2">Area</th>
+                    <th class="px-2 py-2">Contact</th>
+                    <th class="px-2 py-2">Address</th>
+                    <th class="px-2 py-2 text-right">Monthly Price</th>
+                    <th class="px-2 py-2">Billing Start</th>
+                    <th class="px-2 py-2">Status</th>
+                    <th class="px-2 py-2">Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($printCustomers as $customer)
+                    <tr class="border-b border-gray-300">
+                        <td class="px-2 py-2">{{ $customer->name }}</td>
+                        <td class="px-2 py-2">{{ $customer->area?->name ?? '—' }}</td>
+                        <td class="px-2 py-2">{{ $customer->contact_number ?: '—' }}</td>
+                        <td class="px-2 py-2">{{ $customer->address ?: '—' }}</td>
+                        <td class="px-2 py-2 text-right">₱{{ number_format((float) $customer->monthly_price, 2) }}</td>
+                        <td class="px-2 py-2">{{ $customer->latest_billing_date?->format('M d, Y') ?? '—' }}</td>
+                        <td class="px-2 py-2">{{ ucfirst($customer->status ?? 'active') }}</td>
+                        <td class="px-2 py-2">{{ $customer->remarks ?: '—' }}</td>
+                    </tr>
+                @empty
+                    <tr><td colspan="8" class="px-2 py-4 text-center">No customers found.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
     </section>
 
     @if ($showModal)
@@ -142,20 +184,12 @@
                         </div>
 
                         <div>
-                            <label for="customer-cycle" class="mb-1.5 block text-xs font-semibold text-gray-600 dark:text-gray-300">Billing Cycle (days) <span class="text-red-500">*</span></label>
-                            <input id="customer-cycle" type="number" min="1" step="1" wire:model="billingCycleDays" class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-700 outline-none transition-colors placeholder:text-gray-400 focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-100 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 @error('billingCycleDays') border-red-300 bg-red-50 @enderror" placeholder="30">
-                            @error('billingCycleDays')
+                            <label for="customer-address" class="mb-1.5 block text-xs font-semibold text-gray-600 dark:text-gray-300">Address</label>
+                            <input id="customer-address" type="text" wire:model="address" class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-700 outline-none transition-colors placeholder:text-gray-400 focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-100 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 @error('address') border-red-300 bg-red-50 @enderror" placeholder="e.g. Purok 3, Mankilam, Tagum City">
+                            @error('address')
                                 <p class="mt-1 text-xs text-red-500" role="alert">{{ $message }}</p>
                             @enderror
                         </div>
-                    </div>
-
-                    <div>
-                        <label for="customer-address" class="mb-1.5 block text-xs font-semibold text-gray-600 dark:text-gray-300">Address</label>
-                        <input id="customer-address" type="text" wire:model="address" class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-700 outline-none transition-colors placeholder:text-gray-400 focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-100 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 @error('address') border-red-300 bg-red-50 @enderror" placeholder="e.g. Purok 3, Mankilam, Tagum City">
-                        @error('address')
-                            <p class="mt-1 text-xs text-red-500" role="alert">{{ $message }}</p>
-                        @enderror
                     </div>
 
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -171,7 +205,7 @@
                         </div>
 
                         <div>
-                            <label for="customer-start" class="mb-1.5 block text-xs font-semibold text-gray-600 dark:text-gray-300">Latest Blling Date <span class="text-red-500">*</span></label>
+                            <label for="customer-start" class="mb-1.5 block text-xs font-semibold text-gray-600 dark:text-gray-300">Latest Billing Date <span class="text-red-500">*</span></label>
                             <input id="customer-start" type="date" wire:model="billingStartDate" class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-700 outline-none transition-colors focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-100 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 @error('billingStartDate') border-red-300 bg-red-50 @enderror">
                             @error('billingStartDate')
                                 <p class="mt-1 text-xs text-red-500" role="alert">{{ $message }}</p>
