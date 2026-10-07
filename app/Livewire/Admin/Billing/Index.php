@@ -515,12 +515,13 @@ class Index extends Component
             $normalizedStatus = $this->normalizeStatus($billing['status']);
             $normalizedFilter = $this->normalizeStatus($this->statusFilter);
             $dueDate = Carbon::parse($billing['due_date'] ?? now()->toDateString());
+            $periodStart = Carbon::parse($billing['period_start'] ?? now()->toDateString());
             $matchesStatus = $this->statusFilter === ''
                 || ($normalizedFilter === 'overdue' && ($normalizedStatus === 'overdue' || ($normalizedStatus === 'unpaid' && $dueDate->lte(Carbon::today()))))
                 || ($normalizedFilter === 'on time' && $normalizedStatus === 'unpaid' && $dueDate->gt(Carbon::today()))
                 || $normalizedStatus === $normalizedFilter;
-            $matchesMonth = $this->monthFilter === 0 || (int) $dueDate->month === $this->monthFilter;
-            $matchesYear = $this->yearFilter === 0 || (int) $dueDate->year === $this->yearFilter;
+            $matchesMonth = $this->monthFilter === 0 || (int) $periodStart->month === $this->monthFilter;
+            $matchesYear = $this->yearFilter === 0 || (int) $periodStart->year === $this->yearFilter;
 
             return $matchesQuery && $matchesStatus && $matchesMonth && $matchesYear;
         }));

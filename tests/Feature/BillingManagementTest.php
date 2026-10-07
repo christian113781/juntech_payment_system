@@ -69,13 +69,50 @@ class BillingManagementTest extends TestCase
             ->set('monthFilter', 9)
             ->set('yearFilter', 2026)
             ->set('statusFilter', 'Overdue')
-            ->assertViewHas('totalFilteredBillings', 2);
+            ->assertViewHas('totalFilteredBillings', 1);
 
         Livewire::test(BillingIndex::class)
             ->set('monthFilter', 9)
             ->set('yearFilter', 2026)
             ->set('statusFilter', 'On Time')
             ->assertViewHas('totalFilteredBillings', 1);
+    }
+
+    public function test_month_filter_uses_billing_period_start_for_cycles_crossing_months(): void
+    {
+        $area = Area::factory()->create();
+        $customer = Customer::create([
+            'name' => 'Cross Month Filter Customer',
+            'area_id' => $area->id,
+            'monthly_price' => 1000,
+            'latest_billing_date' => '2026-10-01',
+            'billing_cycle_days' => 31,
+            'status' => 'active',
+        ]);
+
+        foreach ([
+            ['2026-10-01', '2026-11-01'],
+            ['2026-11-01', '2026-12-01'],
+            ['2026-12-01', '2027-01-01'],
+        ] as [$periodStart, $periodEnd]) {
+            Billing::create([
+                'customer_id' => $customer->id,
+                'period_start' => $periodStart,
+                'period_end' => $periodEnd,
+                'amount_due' => 1000,
+                'amount_paid' => 0,
+                'balance' => 1000,
+                'due_date' => $periodEnd,
+                'status' => 'unpaid',
+            ]);
+        }
+
+        foreach ([10 => 1, 11 => 1, 12 => 1] as $month => $expectedCount) {
+            Livewire::test(BillingIndex::class)
+                ->set('monthFilter', $month)
+                ->set('yearFilter', 2026)
+                ->assertViewHas('totalFilteredBillings', $expectedCount);
+        }
     }
 
     public function test_unpaid_billing_can_be_deleted_after_confirmation(): void
