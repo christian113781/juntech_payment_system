@@ -294,7 +294,7 @@ class Index extends Component
                 return;
             }
 
-            $nextBillingAnchor = Carbon::parse($this->payForm['date']);
+            $nextBillingAnchor = $billing->period_end->copy();
 
             for ($monthOffset = 1; $monthOffset <= $selectedMonths; $monthOffset++) {
                 $nextPeriodStart = $nextBillingAnchor->copy()->addMonthsNoOverflow($monthOffset - 1);
@@ -515,13 +515,13 @@ class Index extends Component
             $normalizedStatus = $this->normalizeStatus($billing['status']);
             $normalizedFilter = $this->normalizeStatus($this->statusFilter);
             $dueDate = Carbon::parse($billing['due_date'] ?? now()->toDateString());
-            $periodStart = Carbon::parse($billing['period_start'] ?? now()->toDateString());
             $matchesStatus = $this->statusFilter === ''
                 || ($normalizedFilter === 'overdue' && ($normalizedStatus === 'overdue' || ($normalizedStatus === 'unpaid' && $dueDate->lte(Carbon::today()))))
                 || ($normalizedFilter === 'on time' && $normalizedStatus === 'unpaid' && $dueDate->gt(Carbon::today()))
                 || $normalizedStatus === $normalizedFilter;
-            $matchesMonth = $this->monthFilter === 0 || (int) $periodStart->month === $this->monthFilter;
-            $matchesYear = $this->yearFilter === 0 || (int) $periodStart->year === $this->yearFilter;
+            $periodEnd = Carbon::parse($billing['period_end'] ?? $billing['due_date'] ?? now()->toDateString());
+            $matchesMonth = $this->monthFilter === 0 || (int) $periodEnd->month === $this->monthFilter;
+            $matchesYear = $this->yearFilter === 0 || (int) $periodEnd->year === $this->yearFilter;
 
             return $matchesQuery && $matchesStatus && $matchesMonth && $matchesYear;
         }));

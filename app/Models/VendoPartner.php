@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 class VendoPartner extends Model
 {
@@ -44,5 +45,10 @@ class VendoPartner extends Model
     public function collections(): HasMany
     {
         return $this->hasMany(VendoCollection::class, 'partner_id');
+    }
+
+    public function nextCollectionDate(): ?Carbon
+    {
+        return $this->last_collected_at?->copy()->addMonthNoOverflow();
     }
 }

@@ -97,8 +97,6 @@ class Index extends Component
 
     protected function getCollectionDueData(VendoPartner $partner): array
     {
-        $interval = max(1, (int) ($partner->collection_interval_days ?: 32));
-
         if (!$partner->last_collected_at) {
             return [
                 'days_left' => null,
@@ -107,7 +105,7 @@ class Index extends Component
             ];
         }
 
-        $nextCollectionDate = $partner->last_collected_at->copy()->addDays($interval);
+        $nextCollectionDate = $partner->nextCollectionDate();
         $daysLeft = (int) now()->startOfDay()->diffInDays($nextCollectionDate, false);
 
         if ($daysLeft <= 0) {
@@ -168,7 +166,6 @@ class Index extends Component
                 'status_label' => ucfirst($partner->status),
                 'share_rate' => (float) $partner->share_rate,
                 'last_collected_at' => $partner->last_collected_at?->format('M d, Y'),
-                'collection_interval_days' => (int) ($partner->collection_interval_days ?: 32),
                 'days_left' => $dueData['days_left'],
                 'collection_label' => $dueData['collection_label'],
                 'next_collection_date' => $dueData['next_collection_date'],
@@ -176,12 +173,15 @@ class Index extends Component
         })->toArray();
 
         if ($this->collectionFilter !== 'all') {
-            $this->partners = array_values(array_filter($this->partners, function (array $partner): bool {
+            $dueSoonThrough = Carbon::today()->addMonthNoOverflow();
+            $dueSoonDays = Carbon::today()->diffInDays($dueSoonThrough);
+
+            $this->partners = array_values(array_filter($this->partners, function (array $partner) use ($dueSoonDays): bool {
                 $daysLeft = $partner['days_left'];
 
                 return match ($this->collectionFilter) {
                     'overdue' => $daysLeft !== null && $daysLeft <= 0,
-                    'due_soon' => $daysLeft !== null && $daysLeft > 0 && $daysLeft <= 32,
+                    'due_soon' => $daysLeft !== null && $daysLeft > 0 && $daysLeft <= $dueSoonDays,
                     'active' => ($partner['status'] ?? '') === 'active',
                     'unassigned' => empty($partner['unit_id']) || ($partner['status'] ?? '') === 'unassigned',
                     default => true,

@@ -51,7 +51,7 @@
                 <p class="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Next Collection</p>
                 <p class="mt-1 text-sm font-semibold text-gray-800 dark:text-gray-200">
                     @if($partner->last_collected_at)
-                        {{ $partner->last_collected_at->copy()->addDays(max(1, (int) ($partner->collection_interval_days ?: 32)))->format('M d, Y') }}
+                        {{ $partner->nextCollectionDate()?->format('M d, Y') }}
                     @else
                         —
                     @endif
@@ -61,8 +61,8 @@
                 <p class="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Collection Status</p>
                 <div class="mt-1">
                     @php
-                        $interval = max(1, (int) ($partner->collection_interval_days ?: 32));
-                        $daysLeft = $partner->last_collected_at ? (int) now()->startOfDay()->diffInDays($partner->last_collected_at->copy()->addDays($interval), false) : null;
+                        $nextCollectionDate = $partner->nextCollectionDate();
+                        $daysLeft = $nextCollectionDate ? (int) now()->startOfDay()->diffInDays($nextCollectionDate, false) : null;
                     @endphp
                     <span class="inline-flex rounded-full px-2.5 py-1 text-sm font-semibold
                         @if($daysLeft === null) bg-gray-100 text-gray-500

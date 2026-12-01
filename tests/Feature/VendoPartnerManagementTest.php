@@ -7,6 +7,7 @@ use App\Models\Area;
 use App\Models\VendoPartner;
 use App\Models\VendoUnit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -135,6 +136,8 @@ class VendoPartnerManagementTest extends TestCase
 
     public function test_vendo_partner_due_today_filter_matches_due_partners(): void
     {
+        Carbon::setTestNow('2026-09-16');
+
         $area = Area::create([
             'code' => 'AREA-03',
             'name' => 'Davao City',
@@ -147,7 +150,7 @@ class VendoPartnerManagementTest extends TestCase
             'address' => 'Davao City',
             'status' => 'active',
             'share_rate' => 30.00,
-            'last_collected_at' => now()->subDays(32)->toDateString(),
+            'last_collected_at' => '2026-08-16',
             'collection_interval_days' => 32,
         ]);
 
@@ -156,6 +159,8 @@ class VendoPartnerManagementTest extends TestCase
             ->call('loadPartners')
             ->assertSet('totalPartners', 1)
             ->assertSet('partners.0.name', 'Due Today Partner');
+
+        Carbon::setTestNow();
     }
 
     public function test_vendo_partner_page_can_delete_a_partner(): void
@@ -186,6 +191,8 @@ class VendoPartnerManagementTest extends TestCase
 
     public function test_vendo_partner_page_shows_days_left_until_collection_due(): void
     {
+        Carbon::setTestNow('2026-09-16');
+
         $area = Area::create([
             'code' => 'AREA-04',
             'name' => 'Digos City',
@@ -198,7 +205,7 @@ class VendoPartnerManagementTest extends TestCase
             'address' => 'Digos City',
             'status' => 'active',
             'share_rate' => 30.00,
-            'last_collected_at' => now()->subDays(31)->toDateString(),
+            'last_collected_at' => '2026-08-17',
             'collection_interval_days' => 32,
         ]);
 
@@ -206,6 +213,43 @@ class VendoPartnerManagementTest extends TestCase
             ->call('loadPartners')
             ->assertSet('partners.0.days_left', 1)
             ->assertSet('partners.0.collection_label', '1 day left');
+
+        Carbon::setTestNow();
+    }
+
+    public function test_vendo_partner_collection_status_uses_calendar_month_dates_and_keeps_labels(): void
+    {
+        Carbon::setTestNow('2026-10-11');
+
+        $area = Area::create([
+            'code' => 'AREA-MONTHLY',
+            'name' => 'Monthly Schedule Area',
+        ]);
+
+        foreach ([
+            ['Overdue Partner', '2026-08-15'],
+            ['Due Today Partner', '2026-09-11'],
+            ['One Day Partner', '2026-09-12'],
+            ['Two Day Partner', '2026-09-13'],
+        ] as [$name, $lastCollectedAt]) {
+            VendoPartner::create([
+                'area_id' => $area->id,
+                'name' => $name,
+                'status' => 'active',
+                'share_rate' => 30.00,
+                'last_collected_at' => $lastCollectedAt,
+                'collection_interval_days' => 32,
+            ]);
+        }
+
+        Livewire::test(Index::class)
+            ->assertSee('26 days overdue')
+            ->assertSee('Due today')
+            ->assertSee('1 day left')
+            ->assertSee('2 days left')
+            ->assertSee('Sep 15, 2026');
+
+        Carbon::setTestNow();
     }
 
     public function test_vendo_partner_page_can_record_a_collection_from_collect_now_modal(): void

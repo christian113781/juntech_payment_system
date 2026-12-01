@@ -34,6 +34,49 @@ class VendoUnitManagementTest extends TestCase
         ]);
     }
 
+    public function test_vendo_unit_search_matches_name_key_status_and_partner_case_insensitively(): void
+    {
+        $area = Area::create([
+            'code' => 'SEARCH-AREA',
+            'name' => 'Search Area',
+        ]);
+        $assignedUnit = VendoUnit::create([
+            'name' => 'Machine Alpha',
+            'key' => 'KEY-ALPHA',
+            'status' => 'assigned',
+        ]);
+        VendoPartner::create([
+            'area_id' => $area->id,
+            'name' => 'Partner Beta',
+            'address' => 'Search Area',
+            'contact_number' => '09170000000',
+            'vendo_unit_id' => $assignedUnit->id,
+            'status' => 'active',
+            'share_rate' => 30.00,
+        ]);
+        VendoUnit::create([
+            'name' => 'Repair Gamma',
+            'key' => 'KEY-GAMMA',
+            'status' => 'repair',
+        ]);
+
+        $component = Livewire::test(Index::class)
+            ->set('search', 'MACHINE ALPHA')
+            ->assertSet('totalUnits', 1)
+            ->assertSet('units.0.name', 'Machine Alpha')
+            ->set('search', 'key-alpha')
+            ->assertSet('totalUnits', 1)
+            ->assertSet('units.0.name', 'Machine Alpha')
+            ->set('search', 'REPAIR')
+            ->assertSet('totalUnits', 1)
+            ->assertSet('units.0.name', 'Repair Gamma')
+            ->set('search', 'partner beta')
+            ->assertSet('totalUnits', 1)
+            ->assertSet('units.0.name', 'Machine Alpha')
+            ->set('search', '   ')
+            ->assertSet('totalUnits', 2);
+    }
+
     public function test_vendo_unit_cannot_be_deleted_when_assigned_to_partner(): void
     {
         $area = Area::create([

@@ -84,13 +84,20 @@ class Index extends Component
 
         if ($this->search !== '') {
             $needle = strtolower(trim($this->search));
+            $searchPattern = '%'.$needle.'%';
+            $grammar = $query->getQuery()->getGrammar();
+            $nameColumn = $grammar->wrap('vendo_units.name');
+            $keyColumn = $grammar->wrap('vendo_units.key');
+            $statusColumn = $grammar->wrap('vendo_units.status');
 
-            $query->where(function ($q) use ($needle) {
-                $q->whereRaw('LOWER(name) LIKE ?', ['%' . $needle . '%'])
-                    ->orWhereRaw('LOWER(key) LIKE ?', ['%' . $needle . '%'])
-                    ->orWhereRaw('LOWER(status) LIKE ?', ['%' . $needle . '%'])
-                    ->orWhereHas('partner', function ($partnerQuery) use ($needle) {
-                        $partnerQuery->whereRaw('LOWER(name) LIKE ?', ['%' . $needle . '%']);
+            $query->where(function ($q) use ($searchPattern, $nameColumn, $keyColumn, $statusColumn) {
+                $q->whereRaw("LOWER({$nameColumn}) LIKE ?", [$searchPattern])
+                    ->orWhereRaw("LOWER({$keyColumn}) LIKE ?", [$searchPattern])
+                    ->orWhereRaw("LOWER({$statusColumn}) LIKE ?", [$searchPattern])
+                    ->orWhereHas('partner', function ($partnerQuery) use ($searchPattern) {
+                        $partnerNameColumn = $partnerQuery->getQuery()->getGrammar()->wrap('vendo_partners.name');
+
+                        $partnerQuery->whereRaw("LOWER({$partnerNameColumn}) LIKE ?", [$searchPattern]);
                     });
             });
         }
